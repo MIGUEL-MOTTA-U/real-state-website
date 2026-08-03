@@ -7,7 +7,7 @@ implementación en cualquier momento.
 Cognito (código de autorización + PKCE). El formulario de usuario/contraseña
 embebido y los botones de login social fueron eliminados (2026-07-09).
 
-## Estado actual (2026-07-09)
+## Estado actual (2026-08-03)
 
 | Pieza | Estado |
 |---|---|
@@ -17,17 +17,25 @@ embebido y los botones de login social fueron eliminados (2026-07-09).
 | Token Bearer (ID token) en todas las peticiones | ✅ Con renovación automática |
 | Logout local + Hosted UI | ✅ Requiere logout URL registrada |
 | User Pool | ✅ `us-east-1_jyq6Yp72h` |
-| App client (con secret) | ✅ `41nl041ggahj0of3qsh6l0kkne` |
-| Dominio del Hosted UI | ⬜ Crear y ponerlo en `VITE_COGNITO_DOMAIN` |
-| Callback/logout URLs en el app client | ⬜ Registrar (ver abajo) |
+| App client **público** (sin secret, PKCE) | ✅ `20ju54ui1a5u7lvsluu29ia0u1` |
+| Dominio del Hosted UI | ✅ `us-east-1jyq6yp72h` → `https://us-east-1jyq6yp72h.auth.us-east-1.amazoncognito.com` |
+| Callback/logout URLs en el app client | ✅ `http://localhost:5173/` y `https://aura-urrea.vercel.app/` |
 | **Guard JWT en el backend Go** (rutas de mutación) | ✅ `internal/auth` valida firma RS256/JWKS, exp, issuer y audiencia |
 | JWT authorizer en API Gateway | ⬜ Pendiente (defensa adicional; el guard del backend ya protege) |
 
-## URLs a registrar en Cognito (App client → Hosted UI)
+### App client anterior (DEPRECADO)
+
+El app client confidencial `41nl041ggahj0of3qsh6l0kkne` (con secret) fue
+reemplazado por el público `20ju54ui1a5u7lvsluu29ia0u1` (2026-08-03). En una
+SPA todas las variables `VITE_*` se inyectan en el bundle y son visibles en
+el navegador; exponer un client secret ahí anula su propósito. El flujo PKCE
+ya provee protección equivalente para el intercambio de tokens.
+
+## URLs registradas en Cognito (App client → Hosted UI)
 
 - **Allowed callback URLs**:
   - `http://localhost:5173/` (desarrollo)
-  - `https://<dominio-productivo>/` (ej. `https://aura-urrea.vercel.app/`)
+  - `https://aura-urrea.vercel.app/` (producción)
 - **Allowed sign-out URLs**: las mismas dos URLs.
 - **OAuth 2.0 grant types**: Authorization code grant.
 - **OpenID Connect scopes**: `openid`, `email`, `phone`.
@@ -40,13 +48,12 @@ Hosted UI, `App.tsx` detecta `?code=...`, intercambia tokens y entra al panel.
 - **Sin SDK**: el flujo OIDC se implementa con `fetch` directo a
   `{dominio}/oauth2/authorize`, `/oauth2/token` y `/logout`. Evita sumar
   `aws-amplify`/`authlib`-equivalentes al bundle.
-- **PKCE (S256)** + parámetro `state` (anti-CSRF) aunque el cliente tenga
-  secret: defensa en profundidad.
-- **App client confidencial**: el secret viaja como `Authorization: Basic`
-  al endpoint de tokens. ⚠️ En una SPA el secret queda embebido en el bundle
-  (todas las `VITE_*` son públicas). La alternativa recomendada a futuro es
-  un app client **público** (sin secret): el flujo con PKCE funciona igual y
-  solo habría que vaciar `VITE_COGNITO_CLIENT_SECRET`.
+- **PKCE (S256)** + parámetro `state` (anti-CSRF). El challenge dinámico
+  protege el intercambio de tokens sin necesidad de un secret estático.
+- **App client público** (sin secret): en una SPA el código fuente y las
+  variables de entorno son accesibles desde el navegador. Un secret embebido
+  en el bundle no provee seguridad real. PKCE es el mecanismo recomendado por
+  OAuth 2.1 y por AWS para clientes públicos.
 - **ID token como Bearer**: el JWT authorizer de API Gateway (HTTP API)
   valida el claim `aud`, que en el ID token es el client id.
 - **`sessionStorage`**: la sesión sobrevive recargas, no persiste al cerrar
@@ -69,9 +76,8 @@ Hosted UI, `App.tsx` detecta `?code=...`, intercambia tokens y entra al panel.
 
 ```bash
 # .env (local) o variables del proyecto en Vercel
-VITE_COGNITO_DOMAIN=https://<prefijo>.auth.us-east-1.amazoncognito.com
-VITE_COGNITO_CLIENT_ID=41nl041ggahj0of3qsh6l0kkne
-VITE_COGNITO_CLIENT_SECRET=<secret del app client>
+VITE_COGNITO_DOMAIN=https://us-east-1jyq6yp72h.auth.us-east-1.amazoncognito.com
+VITE_COGNITO_CLIENT_ID=20ju54ui1a5u7lvsluu29ia0u1
 ```
 
 Nota: `VITE_COGNITO_REGION` y `VITE_COGNITO_USER_POOL_ID` ya no las usa el
@@ -82,8 +88,7 @@ front. El User Pool ID sí define el **issuer** del JWT authorizer:
 
 ```bash
 COGNITO_ISSUER=https://cognito-idp.us-east-1.amazonaws.com/us-east-1_jyq6Yp72h
-COGNITO_AUDIENCE=41nl041ggahj0of3qsh6l0kkne
-ALLOW_UNAUTHENTICATED_UPLOADS=false   # ya no es necesario con el guard activo
+COGNITO_AUDIENCE=20ju54ui1a5u7lvsluu29ia0u1
 ```
 
 El backend NO hace OAuth (no necesita el client secret ni redirect URL):
@@ -91,25 +96,21 @@ solo verifica los tokens que emite Cognito.
 
 ## Pasos pendientes en AWS (en orden)
 
-1. **Crear el dominio del Hosted UI**: Cognito → User pool → App integration
-   → Domain (un prefijo propio o un dominio custom). Copiar la URL completa
-   a `VITE_COGNITO_DOMAIN`.
-2. **Registrar las callback/sign-out URLs** en el app client (sección de
-   arriba) y verificar que el grant "Authorization code" y los scopes
-   `openid email phone` estén habilitados.
-3. **JWT authorizer en API Gateway (HTTP API)**:
+1. **JWT authorizer en API Gateway (HTTP API)**:
    - Issuer: `https://cognito-idp.us-east-1.amazonaws.com/us-east-1_jyq6Yp72h`
-   - Audience: `41nl041ggahj0of3qsh6l0kkne`
+   - Audience: `20ju54ui1a5u7lvsluu29ia0u1`
    - Adjuntarlo SOLO a rutas de mutación: `POST/PUT/DELETE /listings`,
      `PUT /users/{id}`, `POST /uploads`, `DELETE /uploads/{id}`.
    - Las lecturas públicas quedan abiertas (las usa el sitio público).
-4. **Backend**: quitar `ALLOW_UNAUTHENTICATED_UPLOADS` de la Lambda; el
-   `owner_id` ya se extrae del claim `sub` del authorizer.
-5. **Vercel**: configurar las 3 variables `VITE_COGNITO_*` y redeploy.
+2. **Backend (Lambda)**: quitar `ALLOW_UNAUTHENTICATED_UPLOADS` de las env
+   vars; el `owner_id` ya se extrae del claim `sub` del guard.
+3. **Vercel**: configurar `VITE_COGNITO_DOMAIN` y `VITE_COGNITO_CLIENT_ID`
+   y redeploy.
 
 ## Cómo probarlo end-to-end
 
-1. Completa `VITE_COGNITO_DOMAIN` en `.env` y reinicia `pnpm dev`.
+1. Verifica que `VITE_COGNITO_DOMAIN` y `VITE_COGNITO_CLIENT_ID` estén
+   en `.env` y reinicia `pnpm dev`.
 2. Panel → botón "Ingresar al panel" → redirige al Hosted UI → credenciales
    del usuario del pool → vuelve a `http://localhost:5173/?code=...` y entra
    al panel automáticamente.
@@ -119,6 +120,5 @@ solo verifica los tokens que emite Cognito.
 
 ## Siguientes pasos naturales (post-MVP)
 
-- Migrar a app client **público** (sin secret) manteniendo PKCE.
 - Expulsar al login cuando una mutación devuelva 401 (sesión revocada).
 - Personalizar el look del Hosted UI (logo/colores de la marca).

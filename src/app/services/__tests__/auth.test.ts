@@ -8,8 +8,7 @@ import {
 } from "../auth";
 
 const DOMAIN = "https://auth.example.auth.us-east-1.amazoncognito.com";
-const CLIENT_ID = "41nl041ggahj0of3qsh6l0kkne";
-const CLIENT_SECRET = "test-secret";
+const CLIENT_ID = "20ju54ui1a5u7lvsluu29ia0u1";
 const ORIGIN = "http://localhost:5173";
 
 // vitest corre en Node: se simulan sessionStorage, window y fetch.
@@ -50,7 +49,6 @@ const TOKENS_OK = {
 beforeEach(() => {
   vi.stubEnv("VITE_COGNITO_DOMAIN", DOMAIN);
   vi.stubEnv("VITE_COGNITO_CLIENT_ID", CLIENT_ID);
-  vi.stubEnv("VITE_COGNITO_CLIENT_SECRET", CLIENT_SECRET);
 });
 
 afterEach(() => {
@@ -101,9 +99,12 @@ describe("handleAuthCallback", () => {
 
     const [url, init] = spy.mock.calls[0];
     expect(url).toBe(`${DOMAIN}/oauth2/token`);
-    expect(init.headers.Authorization).toBe(`Basic ${btoa(`${CLIENT_ID}:${CLIENT_SECRET}`)}`);
+    // App client publico: sin cabecera Authorization (sin secret).
+    expect(init.headers.Authorization).toBeUndefined();
+    expect(init.headers["Content-Type"]).toBe("application/x-www-form-urlencoded");
     const body = new URLSearchParams(init.body as string);
     expect(body.get("grant_type")).toBe("authorization_code");
+    expect(body.get("client_id")).toBe(CLIENT_ID);
     expect(body.get("code")).toBe("c-123");
     expect(body.get("code_verifier")).toBe("v-1");
     expect(body.get("redirect_uri")).toBe(`${ORIGIN}/`);

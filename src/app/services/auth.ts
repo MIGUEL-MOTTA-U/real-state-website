@@ -5,8 +5,10 @@
 // Variables de entorno (ver .env.example y docs/AUTH_COGNITO.md):
 //   VITE_COGNITO_DOMAIN         dominio del Hosted UI
 //                               (ej. https://xxxx.auth.us-east-1.amazoncognito.com)
-//   VITE_COGNITO_CLIENT_ID      app client del User Pool
-//   VITE_COGNITO_CLIENT_SECRET  secret del app client (Basic auth en /oauth2/token)
+//   VITE_COGNITO_CLIENT_ID      app client PÚBLICO del User Pool (sin secret)
+//
+// App client público: el flujo PKCE (S256) protege el intercambio de tokens
+// sin necesidad de un secret embebido en el bundle de la SPA.
 //
 // La URL de redirección registrada en Cognito debe ser la raíz del sitio:
 // http://localhost:5173/ en desarrollo y https://<dominio-productivo>/ en prod.
@@ -40,8 +42,7 @@ function cognitoConfig() {
     .trim()
     .replace(/\/+$/, "");
   const clientId = ((import.meta.env?.VITE_COGNITO_CLIENT_ID as string | undefined) ?? "").trim();
-  const clientSecret = ((import.meta.env?.VITE_COGNITO_CLIENT_SECRET as string | undefined) ?? "").trim();
-  return { domain, clientId, clientSecret };
+  return { domain, clientId };
 }
 
 /** true cuando hay Hosted UI configurado; false = acceso simulado local. */
@@ -125,17 +126,11 @@ export async function handleAuthCallback(): Promise<boolean> {
 }
 
 async function tokenRequest(params: Record<string, string>): Promise<TokenResponse> {
-  const { domain, clientId, clientSecret } = cognitoConfig();
-  const headers: Record<string, string> = {
-    "Content-Type": "application/x-www-form-urlencoded",
-  };
-  // App client confidencial: el secret viaja como Basic auth.
-  if (clientSecret) {
-    headers.Authorization = `Basic ${btoa(`${clientId}:${clientSecret}`)}`;
-  }
+  const { domain, clientId } = cognitoConfig();
+  // App client público: solo client_id + PKCE code_verifier; sin secret.
   const response = await fetch(`${domain}/oauth2/token`, {
     method: "POST",
-    headers,
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({ client_id: clientId, ...params }).toString(),
   });
   const data = (await response.json()) as TokenResponse;
@@ -150,7 +145,7 @@ function friendlyTokenError(error: string, description: string): string {
     case "invalid_grant":
       return "El código de acceso expiró o ya fue usado: inicia sesión de nuevo.";
     case "invalid_client":
-      return "Configuración del cliente inválida: revisa VITE_COGNITO_CLIENT_ID y el secret.";
+      return "Configuración del cliente inválida: revisa VITE_COGNITO_CLIENT_ID.";
     default:
       return description || "No se pudo completar el inicio de sesión.";
   }
