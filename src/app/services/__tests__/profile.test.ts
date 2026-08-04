@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fetchProfileUser, initialsOf, profileUserId, toAgentProfile, whatsappHref } from "../profile";
+import { DEFAULT_PROFILE_USER_ID, fetchProfileUser, initialsOf, profileUserId, toAgentProfile, whatsappHref } from "../profile";
 import type { ApiUser } from "../types";
 
-const AURA_ID = "936a9e97eec013dd9d41baefd6ddf944";
+const AURA_ID = DEFAULT_PROFILE_USER_ID;
 
 function sampleUser(overrides: Partial<ApiUser> = {}): ApiUser {
   return {
@@ -38,6 +38,19 @@ function mockFetch(status: number, body: unknown) {
   return spy;
 }
 
+function mockFetchSequence(responses: Array<{ status: number; body: unknown }>) {
+  const spy = vi.fn();
+  for (const { status, body } of responses) {
+    spy.mockResolvedValueOnce({
+      ok: status >= 200 && status < 300,
+      status,
+      json: () => Promise.resolve(body),
+    } as Response);
+  }
+  vi.stubGlobal("fetch", spy);
+  return spy;
+}
+
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
@@ -49,9 +62,9 @@ describe("profileUserId", () => {
     expect(profileUserId()).toBe(AURA_ID);
   });
 
-  it("devuelve cadena vacía sin variable definida", () => {
+  it("usa Aura por defecto sin variable definida", () => {
     vi.stubEnv("VITE_PROFILE_USER_ID", "");
-    expect(profileUserId()).toBe("");
+    expect(profileUserId()).toBe(AURA_ID);
   });
 });
 
@@ -66,19 +79,36 @@ describe("fetchProfileUser", () => {
     expect(user?.id).toBe(AURA_ID);
   });
 
-  it("cae al primer usuario de la lista sin ID configurado", async () => {
+  it("usa Aura por defecto sin ID configurado", async () => {
     vi.stubEnv("VITE_PROFILE_USER_ID", "");
-    const spy = mockFetch(200, [sampleUser({ id: "u1" })]);
+    const spy = mockFetch(200, sampleUser());
 
     const user = await fetchProfileUser();
 
-    expect(spy.mock.calls[0][0]).toBe("http://localhost:8080/users");
+    expect(spy.mock.calls[0][0]).toBe(`http://localhost:8080/users/${AURA_ID}`);
+    expect(user?.id).toBe(AURA_ID);
+  });
+
+  it("cae al primer usuario de la lista cuando el ID default no existe", async () => {
+    vi.stubEnv("VITE_PROFILE_USER_ID", "");
+    const spy = mockFetchSequence([
+      { status: 404, body: { code: "NOT_FOUND", message: "not found", status: 404 } },
+      { status: 200, body: [sampleUser({ id: "u1" })] },
+    ]);
+
+    const user = await fetchProfileUser();
+
+    expect(spy.mock.calls[0][0]).toBe(`http://localhost:8080/users/${AURA_ID}`);
+    expect(spy.mock.calls[1][0]).toBe("http://localhost:8080/users");
     expect(user?.id).toBe("u1");
   });
 
-  it("devuelve null cuando no hay usuarios", async () => {
+  it("devuelve null cuando el ID default no existe y no hay usuarios", async () => {
     vi.stubEnv("VITE_PROFILE_USER_ID", "");
-    mockFetch(200, []);
+    mockFetchSequence([
+      { status: 404, body: { code: "NOT_FOUND", message: "not found", status: 404 } },
+      { status: 200, body: [] },
+    ]);
     expect(await fetchProfileUser()).toBeNull();
   });
 });

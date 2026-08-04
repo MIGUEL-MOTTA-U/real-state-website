@@ -8,7 +8,7 @@ import {
 import { listingsApi } from "../services/api";
 import { publishedFirst, toPublicCard } from "../services/mappers";
 import { whatsappHref } from "../services/profile";
-import { useAgentProfile } from "../hooks/useAgentProfile";
+import { useAgentProfileState } from "../hooks/useAgentProfile";
 import { AgentAvatar } from "./AgentAvatar";
 
 interface PublicSiteProps {
@@ -32,6 +32,16 @@ interface ListingCardData {
 
   /* SERVICES moved inside component */
 
+function PublicSiteLoader() {
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-[#F8F7F4]" style={{ fontFamily: "'Inter', sans-serif" }}>
+      <div className="w-8 h-8 bg-[#C9A84C] flex items-center justify-center animate-pulse">
+        <span className="text-[#0B1F3A] font-black text-xs tracking-tighter">C21</span>
+      </div>
+    </div>
+  );
+}
+
 function StatusBadge({ label }: { label: string }) {
   const styles: Record<string, string> = {
     Destacado: "bg-[#C9A84C] text-[#0B1F3A]",
@@ -53,7 +63,7 @@ export function PublicSite({ onNavigateToDashboard }: PublicSiteProps) {
 
   // Perfil real del agente (VITE_PROFILE_USER_ID). Los datos personales sin
   // valor no se muestran: no hay información mockeada de perfil.
-  const profile = useAgentProfile();
+  const { profile, loading: profileLoading } = useAgentProfileState();
   const agentName = profile.name;
   const agentOffice = profile.officeName || "Century 21 Colombia";
   const agentHeadline = profile.headline || t("public.hero.subtitle");
@@ -158,6 +168,7 @@ export function PublicSite({ onNavigateToDashboard }: PublicSiteProps) {
     },
   ];
 
+
   const SERVICES = [
     {
       icon: Home,
@@ -202,6 +213,10 @@ export function PublicSite({ onNavigateToDashboard }: PublicSiteProps) {
     setTimeout(() => setFormSent(false), 4000);
     setFormData({ name: "", phone: "", message: "" });
   };
+
+  if (profileLoading) {
+    return <PublicSiteLoader />;
+  }
 
   return (
     <div className="min-h-screen bg-[#F8F7F4]" style={{ fontFamily: "'Inter', sans-serif" }}>

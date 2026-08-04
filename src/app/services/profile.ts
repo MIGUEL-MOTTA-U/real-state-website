@@ -1,18 +1,20 @@
 // Perfil del agente que alimenta el sitio público y la configuración.
 // El usuario se resuelve por VITE_PROFILE_USER_ID (ID de Aura por defecto);
-// si no está definida, se usa el primer usuario del backend.
+// si no está definida, se usa Aura como perfil estable del sitio.
 import { usersApi } from "./api";
 import type { ApiUser } from "./types";
 
-/** ID del agente configurado por entorno ("" si no está definido). */
+export const DEFAULT_PROFILE_USER_ID = "fba6b76f21b6a610f17a590fb9d3258d";
+
+/** ID del agente configurado por entorno; Aura es el perfil estable por defecto. */
 export function profileUserId(): string {
   const id = import.meta.env?.VITE_PROFILE_USER_ID as string | undefined;
-  return (id ?? "").trim();
+  return (id ?? "").trim() || DEFAULT_PROFILE_USER_ID;
 }
 
 /**
- * Carga el usuario del perfil: por ID de entorno si existe, con fallback al
- * primer usuario de la lista (comportamiento previo del panel).
+ * Carga el usuario del perfil: por ID de entorno o Aura por defecto, con
+ * fallback al primer usuario de la lista si ese ID no existe.
  */
 export async function fetchProfileUser(): Promise<ApiUser | null> {
   const id = profileUserId();
@@ -28,14 +30,21 @@ export async function fetchProfileUser(): Promise<ApiUser | null> {
 }
 
 // Varias vistas cargan el perfil al montarse a la vez: la petición en vuelo
-// se comparte para no repetir el mismo GET.
+// se comparte y el resultado queda en memoria durante la sesión de la SPA.
+let cachedProfile: ApiUser | null | undefined;
 let inflightProfile: Promise<ApiUser | null> | null = null;
 
 export function fetchProfileUserShared(): Promise<ApiUser | null> {
+  if (cachedProfile !== undefined) return Promise.resolve(cachedProfile);
   if (!inflightProfile) {
-    inflightProfile = fetchProfileUser().finally(() => {
-      inflightProfile = null;
-    });
+    inflightProfile = fetchProfileUser()
+      .then((user) => {
+        cachedProfile = user;
+        return user;
+      })
+      .finally(() => {
+        inflightProfile = null;
+      });
   }
   return inflightProfile;
 }

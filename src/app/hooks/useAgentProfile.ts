@@ -1,27 +1,43 @@
 import { useEffect, useState } from "react";
 import { fetchProfileUserShared, toAgentProfile, type AgentProfile } from "../services/profile";
 
+interface AgentProfileState {
+  profile: AgentProfile;
+  loading: boolean;
+}
+
 /**
- * Carga el perfil del agente (VITE_PROFILE_USER_ID con fallback al primer
- * usuario). Devuelve un perfil con cadenas vacías mientras carga o si el API
- * no responde; cada vista decide qué ocultar o qué fallback mostrar.
+ * Carga el perfil del agente (Aura por defecto, o VITE_PROFILE_USER_ID si se
+ * define). Expone loading para que las vistas públicas eviten pintar fallbacks
+ * antes de tener los datos reales del perfil.
  */
-export function useAgentProfile(): AgentProfile {
-  const [profile, setProfile] = useState<AgentProfile>(() => toAgentProfile(null));
+export function useAgentProfileState(): AgentProfileState {
+  const [state, setState] = useState<AgentProfileState>(() => ({
+    profile: toAgentProfile(null),
+    loading: true,
+  }));
 
   useEffect(() => {
     let cancelled = false;
     fetchProfileUserShared()
       .then((user) => {
-        if (!cancelled && user) setProfile(toAgentProfile(user));
+        if (!cancelled) {
+          setState({ profile: toAgentProfile(user), loading: false });
+        }
       })
       .catch(() => {
-        /* sin API: el perfil queda vacío y las vistas ocultan esos bloques */
+        if (!cancelled) {
+          setState((current) => ({ ...current, loading: false }));
+        }
       });
     return () => {
       cancelled = true;
     };
   }, []);
 
-  return profile;
+  return state;
+}
+
+export function useAgentProfile(): AgentProfile {
+  return useAgentProfileState().profile;
 }
