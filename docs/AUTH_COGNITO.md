@@ -19,7 +19,7 @@ embebido y los botones de login social fueron eliminados (2026-07-09).
 | User Pool | ✅ `us-east-1_jyq6Yp72h` |
 | App client **público** (sin secret, PKCE) | ✅ `20ju54ui1a5u7lvsluu29ia0u1` |
 | Dominio del Hosted UI | ✅ `us-east-1jyq6yp72h` → `https://us-east-1jyq6yp72h.auth.us-east-1.amazoncognito.com` |
-| Callback/logout URLs en el app client | ✅ `http://localhost:5173/` y `https://aura-urrea.vercel.app/` |
+| Callback/logout URLs en el app client | ✅ Callback: raíz (`/`). Logout: raíz y `/logout` en dev/prod |
 | **Guard JWT en el backend Go** (rutas de mutación) | ✅ `internal/auth` valida firma RS256/JWKS, exp, issuer y audiencia |
 | JWT authorizer en API Gateway | ⬜ Pendiente (defensa adicional; el guard del backend ya protege) |
 
@@ -36,7 +36,9 @@ ya provee protección equivalente para el intercambio de tokens.
 - **Allowed callback URLs**:
   - `http://localhost:5173/` (desarrollo)
   - `https://aura-urrea.vercel.app/` (producción)
-- **Allowed sign-out URLs**: las mismas dos URLs.
+- **Allowed sign-out URLs**:
+  - `http://localhost:5173/` y `http://localhost:5173/logout`
+  - `https://aura-urrea.vercel.app/` y `https://aura-urrea.vercel.app/logout`
 - **OAuth 2.0 grant types**: Authorization code grant.
 - **OpenID Connect scopes**: `openid`, `email`, `phone`.
 
@@ -116,7 +118,8 @@ solo verifica los tokens que emite Cognito.
    al panel automáticamente.
 3. En Network verifica `POST {dominio}/oauth2/token` (200) y que las
    peticiones al API llevan `Authorization: Bearer <jwt>`.
-4. "Cerrar sesión" debe pasar por `{dominio}/logout` y volver al sitio.
+4. "Cerrar sesión" debe pasar por `{dominio}/logout` con `logout_uri=/logout`
+   y volver al sitio sin pantalla de "Invalid request".
 
 ## Siguientes pasos naturales (post-MVP)
 

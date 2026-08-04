@@ -56,6 +56,11 @@ export function redirectUri(): string {
   return `${window.location.origin}/`;
 }
 
+/** URL de salida para Hosted UI; debe existir en Allowed sign-out URLs. */
+function logoutUri(): string {
+  return `${window.location.origin}/logout`;
+}
+
 // ── PKCE ──────────────────────────────────────────────────────────────────────
 
 function randomString(length: number): string {
@@ -184,7 +189,7 @@ export function signOut(): void {
   sessionStorage.removeItem(STORAGE_KEY);
   if (!cognitoEnabled()) return;
   const { domain, clientId } = cognitoConfig();
-  const params = new URLSearchParams({ client_id: clientId, logout_uri: redirectUri() });
+  const params = new URLSearchParams({ client_id: clientId, logout_uri: logoutUri() });
   window.location.assign(`${domain}/logout?${params.toString()}`);
 }
 
