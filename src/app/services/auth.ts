@@ -61,6 +61,24 @@ function logoutUri(): string {
   return `${window.location.origin}/logout`;
 }
 
+/** true mientras la app procesa el retorno de Cognito con ?code=... */
+export function hasAuthCallbackParams(): boolean {
+  if (!cognitoEnabled()) return false;
+  return new URLSearchParams(window.location.search).has("code");
+}
+
+/** true cuando Cognito devuelve al usuario a la URL de salida registrada. */
+export function isLogoutReturn(): boolean {
+  return window.location.pathname === "/logout";
+}
+
+/** Limpia la URL de salida para que el sitio público quede en la raíz. */
+export function clearLogoutReturn(): void {
+  if (isLogoutReturn()) {
+    window.history.replaceState({}, "", "/");
+  }
+}
+
 // ── PKCE ──────────────────────────────────────────────────────────────────────
 
 function randomString(length: number): string {

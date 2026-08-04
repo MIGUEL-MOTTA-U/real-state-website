@@ -1,6 +1,14 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { PublicSite } from "./components/PublicSite";
-import { cognitoEnabled, getSession, handleAuthCallback, signOut } from "./services/auth";
+import {
+  clearLogoutReturn,
+  cognitoEnabled,
+  getSession,
+  handleAuthCallback,
+  hasAuthCallbackParams,
+  isLogoutReturn,
+  signOut,
+} from "./services/auth";
 
 // El sitio público es la primera pantalla: el panel y el login se cargan en
 // chunks aparte solo cuando se necesitan (mejor primera carga en redes lentas).
@@ -11,7 +19,7 @@ const DashboardShell = lazy(() =>
   import("./components/DashboardShell").then((m) => ({ default: m.DashboardShell })),
 );
 
-type AppView = "public" | "login" | "dashboard";
+type AppView = "public" | "login" | "dashboard" | "auth-transition";
 
 function ViewLoader() {
   return (
@@ -25,29 +33,42 @@ function ViewLoader() {
 
 export default function App() {
   // Con una sesión de Cognito vigente la recarga vuelve directo al panel.
-  const [view, setView] = useState<AppView>(() =>
-    cognitoEnabled() && getSession() ? "dashboard" : "public",
-  );
+  // En retornos de login/logout se bloquea el render público para evitar flashes.
+  const [view, setView] = useState<AppView>(() => {
+    if (hasAuthCallbackParams() || isLogoutReturn()) return "auth-transition";
+    return cognitoEnabled() && getSession() ? "dashboard" : "public";
+  });
 
   // Retorno del Hosted UI de Cognito (?code=...): intercambia el código por
-  // tokens y entra al panel.
+  // tokens y entra al panel sin pintar primero el sitio público.
   useEffect(() => {
+    if (isLogoutReturn()) {
+      clearLogoutReturn();
+      setView("public");
+      return;
+    }
+
+    if (!hasAuthCallbackParams()) return;
+
     handleAuthCallback()
       .then((authenticated) => {
-        if (authenticated) setView("dashboard");
+        setView(authenticated ? "dashboard" : "public");
       })
       .catch(() => {
         /* código inválido/expirado: se queda en el sitio público */
+        setView("public");
       });
   }, []);
 
   const handleLogout = () => {
+    setView("auth-transition");
     signOut();
-    setView("public");
+    if (!cognitoEnabled()) setView("public");
   };
 
   return (
     <div className="size-full">
+      {view === "auth-transition" && <ViewLoader />}
       {view === "public" && (
         <PublicSite onNavigateToDashboard={() => setView("login")} />
       )}
