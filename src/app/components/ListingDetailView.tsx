@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import {
   ArrowLeft, MapPin, Maximize2, X,
-  Phone, MessageCircle, Mail, Star, Calendar, Hash, Building2,
+  Phone, MessageCircle, Mail, Calendar, Hash, Building2,
   Tag, Layers, ChevronLeft, ChevronRight, Eye, Home,
 } from "lucide-react";
 import type { ApiListing } from "../services/types";
 import {
   displayPrice,
+  listingPriceItems,
   labelFor,
   OPERATION_TYPE_LABELS,
   PROPERTY_TYPE_LABELS,
@@ -86,6 +87,7 @@ export function ListingDetailView({ listing, onBack, backLabel = "Volver al list
   const type = labelFor(PROPERTY_TYPE_LABELS, listing.property_type);
   const classification = labelFor(CLASSIFICATION_LABELS, listing.classification);
   const status = labelFor(PUBLICATION_STATUS_LABELS, listing.publication_status);
+  const prices = listingPriceItems(listing);
 
   // Si cambia el listing resetea el índice activo y la luz.
   useEffect(() => {
@@ -139,11 +141,6 @@ export function ListingDetailView({ listing, onBack, backLabel = "Volver al list
           <span className={`text-[10px] font-semibold uppercase tracking-wide px-2 py-1 ${statusBadgeClass(listing.publication_status)}`}>
             {status}
           </span>
-          {listing.featured && (
-            <span className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide px-2 py-1 bg-[#C9A84C] text-[#0B1F3A]">
-              <Star size={10} fill="currentColor" /> Destacado
-            </span>
-          )}
         </div>
       </div>
 
@@ -168,11 +165,7 @@ export function ListingDetailView({ listing, onBack, backLabel = "Volver al list
                 <span className={`text-[10px] font-semibold uppercase tracking-wide px-2 py-1 ${operationBadgeClass(op)}`}>
                   {op}
                 </span>
-                {listing.featured && (
-                  <span className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide px-2 py-1 bg-[#C9A84C] text-[#0B1F3A]">
-                    <Star size={10} fill="currentColor" /> Destacado
-                  </span>
-                )}
+
               </div>
               <div className="absolute bottom-3 right-3 bg-black/60 text-white text-xs px-2 py-1 flex items-center gap-1">
                 <Eye size={11} /> {activeIndex + 1} / {safePhotos.length}
@@ -295,13 +288,32 @@ export function ListingDetailView({ listing, onBack, backLabel = "Volver al list
         {/* ── COLUMNA DERECHA: PRECIO + CTAs + AGENTE + META ── */}
         <aside className="space-y-4 lg:sticky lg:top-6 lg:self-start">
           <div className="bg-[#0B1F3A] text-white p-5">
-            <p className="text-[#C9A84C] text-[10px] font-semibold uppercase tracking-[0.15em] mb-1">Precio</p>
-            <p
-              className="text-white leading-none mb-2"
-              style={{ fontFamily: "'Playfair Display', serif", fontSize: "2rem", fontWeight: 600 }}
-            >
-              {displayPrice(listing)}
-            </p>
+            {prices.length > 1 ? (
+              <div className="space-y-3 mb-3">
+                {prices.map((price, index) => (
+                  <div key={price.label} className={index > 0 ? "pt-2.5 border-t border-white/15" : undefined}>
+                    <p className="text-[#C9A84C] text-[10px] font-semibold uppercase tracking-[0.15em]">{price.label}</p>
+                    <p
+                      className="text-white leading-tight"
+                      style={{ fontFamily: "'Playfair Display', serif", fontSize: index === 0 ? "1.75rem" : "1.5rem", fontWeight: 600 }}
+                    >
+                      {price.value}
+                      {price.suffix && <span className="text-xs text-white/60 font-normal ml-1">{price.suffix}</span>}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div>
+                <p className="text-[#C9A84C] text-[10px] font-semibold uppercase tracking-[0.15em] mb-1">Precio</p>
+                <p
+                  className="text-white leading-none mb-3"
+                  style={{ fontFamily: "'Playfair Display', serif", fontSize: "2rem", fontWeight: 600 }}
+                >
+                  {displayPrice(listing)}
+                </p>
+              </div>
+            )}
             <div className="flex flex-wrap gap-1.5 text-[10px]">
               <span className="px-2 py-1 bg-white/10">{type}</span>
               {classification && <span className="px-2 py-1 bg-white/10">{classification}</span>}

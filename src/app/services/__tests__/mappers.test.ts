@@ -7,6 +7,7 @@ import {
   codeFor,
   labelFor,
   displayPrice,
+  listingPriceItems,
   toListingRow,
   toPublicCard,
   publishedFirst,
@@ -82,6 +83,37 @@ describe("displayPrice", () => {
     l.pricing.sale_price = 0;
     l.pricing.rent_price = 5500000;
     expect(displayPrice(l)).toBe("$5.500.000/mes");
+  });
+
+  it("formatea ambos precios cuando la propiedad está en venta y arriendo (sale_rent)", () => {
+    const l = sampleListing();
+    l.operation_type = "sale_rent";
+    l.pricing.sale_price = 850000000;
+    l.pricing.rent_price = 5500000;
+    expect(displayPrice(l)).toBe("Venta: $850.000.000 | Arriendo: $5.500.000/mes");
+  });
+
+  it("no permite que el texto manual oculte el arriendo cuando hay ambos precios", () => {
+    const l = sampleListing();
+    l.operation_type = "sale_rent";
+    l.pricing.display_price_text = "$850.000.000";
+    l.pricing.sale_price = 850000000;
+    l.pricing.rent_price = 5500000;
+    expect(displayPrice(l)).toBe("Venta: $850.000.000 | Arriendo: $5.500.000/mes");
+  });
+});
+
+describe("listingPriceItems", () => {
+  it("retorna venta y arriendo como items separados para la ficha", () => {
+    const l = sampleListing();
+    l.operation_type = "sale_rent";
+    l.pricing.sale_price = 850000000;
+    l.pricing.rent_price = 5500000;
+
+    expect(listingPriceItems(l)).toEqual([
+      { label: "Precio de Venta", value: "$850.000.000" },
+      { label: "Precio de Arriendo", value: "$5.500.000", suffix: "/ mes" },
+    ]);
   });
 });
 

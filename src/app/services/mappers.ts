@@ -59,12 +59,42 @@ export function codeFor(dictionary: Record<string, string>, label: string): stri
   return entry ? entry[0] : label;
 }
 
-/** Precio a mostrar: venta si existe; si no, arriendo con sufijo "/mes". */
+export interface ListingPriceItem {
+  label: string;
+  value: string;
+  suffix?: string;
+}
+
+export function listingPriceItems(listing: ApiListing): ListingPriceItem[] {
+  const { sale_price, rent_price, currency } = listing.pricing;
+  const hasSale = sale_price > 0;
+  const hasRent = rent_price > 0;
+
+  if (hasSale && hasRent) {
+    return [
+      { label: "Precio de Venta", value: formatMoney(sale_price, currency) },
+      { label: "Precio de Arriendo", value: formatMoney(rent_price, currency), suffix: "/ mes" },
+    ];
+  }
+
+  if (hasSale) return [{ label: "Precio", value: formatMoney(sale_price, currency) }];
+  if (hasRent) return [{ label: "Precio", value: formatMoney(rent_price, currency), suffix: "/mes" }];
+  return [];
+}
+
+/** Precio a mostrar para vistas compactas. Si hay venta y arriendo, no deja que el texto manual oculte uno de los dos. */
 export function displayPrice(listing: ApiListing): string {
-  const { sale_price, rent_price, display_price_text, currency } = listing.pricing;
+  const { display_price_text } = listing.pricing;
+  const prices = listingPriceItems(listing);
+
+  if (prices.length > 1) {
+    return prices
+      .map(({ label, value, suffix }) => `${label.replace("Precio de ", "")}: ${value}${suffix ? suffix.replace(" ", "") : ""}`)
+      .join(" | ");
+  }
+
   if (display_price_text) return display_price_text;
-  if (sale_price > 0) return formatMoney(sale_price, currency);
-  if (rent_price > 0) return `${formatMoney(rent_price, currency)}/mes`;
+  if (prices.length === 1) return `${prices[0].value}${prices[0].suffix ?? ""}`;
   return "Precio a convenir";
 }
 
