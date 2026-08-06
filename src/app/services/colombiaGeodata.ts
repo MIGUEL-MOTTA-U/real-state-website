@@ -1,12 +1,8 @@
 /**
  * Geodatos de Colombia para autocompletado y menús desplegables de ubicación.
- * Contiene departamentos, ciudades principales y barrios de las ciudades más importantes.
+ * Mapea los 32 Departamentos de Colombia + Bogotá D.C. con sus municipios
+ * y barrios representativos de las principales ciudades.
  */
-
-export interface DepartmentCities {
-  department: string;
-  cities: string[];
-}
 
 export const COLOMBIA_DEPARTMENTS: string[] = [
   "Bogotá D.C.",
@@ -46,6 +42,7 @@ export const COLOMBIA_DEPARTMENTS: string[] = [
 
 export const CITIES_BY_DEPARTMENT: Record<string, string[]> = {
   "Bogotá D.C.": ["Bogotá"],
+  Amazonas: ["Leticia", "Puerto Nariño"],
   Antioquia: [
     "Medellín",
     "Envigado",
@@ -56,11 +53,17 @@ export const CITIES_BY_DEPARTMENT: Record<string, string[]> = {
     "La Estrella",
     "Caldas",
     "Marinilla",
+    "Guarne",
+    "La Ceja",
+    "El Retiro",
     "Apartadó",
     "Caucasia",
     "Turbo",
     "Puerto Berrío",
+    "Jericó",
+    "Santa Fe de Antioquia",
   ],
+  Arauca: ["Arauca", "Tame", "Saravena", "Arauquita"],
   Atlántico: [
     "Barranquilla",
     "Puerto Colombia",
@@ -68,6 +71,7 @@ export const CITIES_BY_DEPARTMENT: Record<string, string[]> = {
     "Malambo",
     "Sabanalarga",
     "Baranoa",
+    "Galapa",
   ],
   Bolívar: [
     "Cartagena",
@@ -75,9 +79,39 @@ export const CITIES_BY_DEPARTMENT: Record<string, string[]> = {
     "Magangué",
     "Arjona",
     "Carmen de Bolívar",
+    "Santa Rosa del Sur",
   ],
-  Boyacá: ["Tunja", "Sogamoso", "Duitama", "Villa de Leyva", "Chiquinquirá"],
-  Caldas: ["Manizales", "Villamaría", "La Dorada", "Chinchiná", "Riosucio"],
+  Boyacá: [
+    "Tunja",
+    "Sogamoso",
+    "Duitama",
+    "Villa de Leyva",
+    "Chiquinquirá",
+    "Paipa",
+    "Moniquirá",
+  ],
+  Caldas: [
+    "Manizales",
+    "Villamaría",
+    "La Dorada",
+    "Chinchiná",
+    "Riosucio",
+    "Salamina",
+    "Aguadas",
+  ],
+  Caquetá: ["Florencia", "San Vicente del Caguán", "Puerto Rico"],
+  Casanare: ["Yopal", "Aguazul", "Villanueva", "Tauramena", "Paz de Ariporo"],
+  Cauca: ["Popayán", "Santander de Quilichao", "Puerto Tejada", "Patía"],
+  Cesar: ["Valledupar", "Aguachica", "Agustín Codazzi", "Bosconia", "Curumaní"],
+  Chocó: ["Quibdó", "Istmina", "Nuquí", "Acandí", "Bahía Solano"],
+  Córdoba: [
+    "Montería",
+    "Cereté",
+    "Lorica",
+    "Sahagún",
+    "Planeta Rica",
+    "Montelíbano",
+  ],
   Cundinamarca: [
     "Chía",
     "Cajicá",
@@ -93,14 +127,47 @@ export const CITIES_BY_DEPARTMENT: Record<string, string[]> = {
     "Sopó",
     "Tocancipá",
     "La Calera",
+    "Anapoima",
+    "Villeta",
+    "La Vega",
+    "Guaduas",
+    "Tabio",
+    "Tenjo",
+    "Subachoque",
   ],
-  Huila: ["Neiva", "Pitalito", "Garzón", "La Plata"],
-  Magdalena: ["Santa Marta", "Ciénaga", "Fundación", "El Banco"],
-  Meta: ["Villavicencio", "Acacías", "Granada", "Puerto López"],
-  Nariño: ["Pasto", "Ipiales", "Tumaco"],
-  "Norte de Santander": ["Cúcuta", "Ocaña", "Pamplona", "Los Patios", "Villa del Rosario"],
-  Quindío: ["Armenia", "Calarcá", "Tebarida", "Salento", "Quimbaya"],
-  Risaralda: ["Pereira", "Dosquebradas", "Santa Rosa de Cabal", "La Virginia"],
+  Guainía: ["Inírida"],
+  Guaviare: ["San José del Guaviare", "Calamar"],
+  Huila: ["Neiva", "Pitalito", "Garzón", "La Plata", "San Agustín"],
+  "La Guajira": ["Riohacha", "Maicao", "Uribia", "Fonseca", "San Juan del Cesar"],
+  Magdalena: ["Santa Marta", "Ciénaga", "Fundación", "El Banco", "Aracataca"],
+  Meta: ["Villavicencio", "Acacías", "Granada", "Puerto López", "Restrepo"],
+  Nariño: ["Pasto", "Ipiales", "Tumaco", "Túquerres"],
+  "Norte de Santander": [
+    "Cúcuta",
+    "Ocaña",
+    "Pamplona",
+    "Los Patios",
+    "Villa del Rosario",
+    "Chinácota",
+  ],
+  Putumayo: ["Mocoa", "Puerto Asís", "Orito", "Sibundoy"],
+  Quindío: [
+    "Armenia",
+    "Calarcá",
+    "Tebarida",
+    "Salento",
+    "Quimbaya",
+    "Filandia",
+    "Montenegro",
+  ],
+  Risaralda: [
+    "Pereira",
+    "Dosquebradas",
+    "Santa Rosa de Cabal",
+    "La Virginia",
+    "Belén de Umbría",
+  ],
+  "San Andrés y Providencia": ["San Andrés", "Providencia"],
   Santander: [
     "Bucaramanga",
     "Floridablanca",
@@ -109,8 +176,19 @@ export const CITIES_BY_DEPARTMENT: Record<string, string[]> = {
     "Barrancabermeja",
     "San Gil",
     "Barichara",
+    "Socorro",
+    "Zapatoca",
   ],
-  Tolima: ["Ibagué", "Espinal", "Melgar", "Honda"],
+  Sucre: ["Sincelejo", "Corozal", "Coveñas", "Tolú", "Sincé"],
+  Tolima: [
+    "Ibagué",
+    "Espinal",
+    "Melgar",
+    "Honda",
+    "Mariquita",
+    "Flandes",
+    "El Carmen de Apicalá",
+  ],
   "Valle del Cauca": [
     "Cali",
     "Jamundí",
@@ -120,7 +198,11 @@ export const CITIES_BY_DEPARTMENT: Record<string, string[]> = {
     "Buga",
     "Cartago",
     "Buenaventura",
+    "Dagua",
+    "Roldanillo",
   ],
+  Vaupés: ["Mitú"],
+  Vichada: ["Puerto Carreño", "La Primavera"],
 };
 
 export const NEIGHBORHOODS_BY_CITY: Record<string, string[]> = {
@@ -286,6 +368,14 @@ export const NEIGHBORHOODS_BY_CITY: Record<string, string[]> = {
   ],
 };
 
+function normalizeStr(str: string): string {
+  return str
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+}
+
 /**
  * Retorna la lista de todos los departamentos de Colombia.
  */
@@ -295,42 +385,59 @@ export function getDepartments(): string[] {
 
 /**
  * Retorna las ciudades/municipios según el departamento seleccionado.
- * Si no se especifica departamento o no existe, retorna una lista con las ciudades principales.
+ * Si no se especifica departamento o no coincide, retorna todas las ciudades conocidas.
  */
 export function getCities(department?: string): string[] {
-  if (!department) {
-    // Retorna ciudades consolidadas sin duplicados
+  if (!department || !department.trim()) {
     const allCities = Object.values(CITIES_BY_DEPARTMENT).flat();
     return Array.from(new Set(allCities)).sort((a, b) => a.localeCompare(b, "es"));
   }
 
-  const deptLower = department.trim().toLowerCase();
+  const deptNorm = normalizeStr(department);
 
-  // Buscar coincidencia exacta o por inclusión
-  const matchedKey = Object.keys(CITIES_BY_DEPARTMENT).find(
-    (key) => key.toLowerCase() === deptLower || key.toLowerCase().includes(deptLower)
+  // 1. Priorizar coincidencia exacta
+  let matchedKey = Object.keys(CITIES_BY_DEPARTMENT).find(
+    (key) => normalizeStr(key) === deptNorm
   );
 
-  if (matchedKey) {
+  // 2. Coincidencia parcial si no hay exacta
+  if (!matchedKey) {
+    matchedKey = Object.keys(CITIES_BY_DEPARTMENT).find((key) => {
+      const keyNorm = normalizeStr(key);
+      return keyNorm.includes(deptNorm) || deptNorm.includes(keyNorm);
+    });
+  }
+
+  if (matchedKey && CITIES_BY_DEPARTMENT[matchedKey]) {
     return CITIES_BY_DEPARTMENT[matchedKey];
   }
 
-  return [];
+  const allCities = Object.values(CITIES_BY_DEPARTMENT).flat();
+  return Array.from(new Set(allCities)).sort((a, b) => a.localeCompare(b, "es"));
 }
 
 /**
  * Retorna la lista de barrios de una ciudad.
  */
 export function getNeighborhoods(city?: string): string[] {
-  if (!city) return [];
+  if (!city || !city.trim()) return [];
 
-  const cityNormalized = city.trim().toLowerCase();
+  const cityNorm = normalizeStr(city);
 
-  const matchedKey = Object.keys(NEIGHBORHOODS_BY_CITY).find((key) =>
-    key.toLowerCase().includes(cityNormalized) || cityNormalized.includes(key.toLowerCase())
+  // 1. Priorizar coincidencia exacta
+  let matchedKey = Object.keys(NEIGHBORHOODS_BY_CITY).find(
+    (key) => normalizeStr(key) === cityNorm
   );
 
-  if (matchedKey) {
+  // 2. Coincidencia parcial si no hay exacta
+  if (!matchedKey) {
+    matchedKey = Object.keys(NEIGHBORHOODS_BY_CITY).find((key) => {
+      const keyNorm = normalizeStr(key);
+      return keyNorm.includes(cityNorm) || cityNorm.includes(keyNorm);
+    });
+  }
+
+  if (matchedKey && NEIGHBORHOODS_BY_CITY[matchedKey]) {
     return NEIGHBORHOODS_BY_CITY[matchedKey];
   }
 
@@ -340,15 +447,15 @@ export function getNeighborhoods(city?: string): string[] {
 /**
  * Filtra un arreglo de sugerencias basado en lo que ha digitado el usuario.
  */
-export function filterSuggestions(query: string, options: string[], limit: number = 15): string[] {
+export function filterSuggestions(query: string, options: string[], limit: number = 25): string[] {
   if (!query || !query.trim()) {
     return options.slice(0, limit);
   }
 
-  const q = query.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const q = normalizeStr(query);
 
   const filtered = options.filter((opt) => {
-    const optNorm = opt.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    const optNorm = normalizeStr(opt);
     return optNorm.includes(q);
   });
 

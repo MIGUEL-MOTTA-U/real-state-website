@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  COLOMBIA_DEPARTMENTS,
   filterSuggestions,
   getCities,
   getDepartments,
@@ -7,22 +8,35 @@ import {
 } from "../colombiaGeodata";
 
 describe("colombiaGeodata", () => {
-  it("obtiene departamentos de Colombia", () => {
+  it("obtiene todos los departamentos de Colombia", () => {
     const depts = getDepartments();
     expect(depts).toContain("Bogotá D.C.");
     expect(depts).toContain("Antioquia");
     expect(depts).toContain("Cundinamarca");
-    expect(depts.length).toBeGreaterThanOrEqual(32);
+    expect(depts).toContain("Valle del Cauca");
+    expect(depts).toContain("Santander");
+    expect(depts).toContain("San Andrés y Providencia");
+    expect(depts.length).toBe(COLOMBIA_DEPARTMENTS.length);
   });
 
-  it("obtiene ciudades según el departamento", () => {
-    const medellinList = getCities("Antioquia");
+  it("obtiene ciudades según el departamento (insensible a tildes/mayúsculas)", () => {
+    const medellinList = getCities("antioquia");
     expect(medellinList).toContain("Medellín");
     expect(medellinList).toContain("Envigado");
 
     const cundiList = getCities("Cundinamarca");
     expect(cundiList).toContain("Chía");
     expect(cundiList).toContain("Cajicá");
+
+    const santanderList = getCities("SANTANDER");
+    expect(santanderList).toContain("Bucaramanga");
+    expect(santanderList).toContain("San Gil");
+
+    const atlanticoList = getCities("Atlántico");
+    expect(atlanticoList).toContain("Barranquilla");
+
+    const valleList = getCities("Valle del Cauca");
+    expect(valleList).toContain("Cali");
   });
 
   it("obtiene barrios según la ciudad", () => {
@@ -31,7 +45,7 @@ describe("colombiaGeodata", () => {
     expect(bogotaBarrios).toContain("Rosales");
     expect(bogotaBarrios).toContain("Usaquén");
 
-    const medellinBarrios = getNeighborhoods("Medellín");
+    const medellinBarrios = getNeighborhoods("medellin");
     expect(medellinBarrios).toContain("El Poblado");
     expect(medellinBarrios).toContain("Laureles");
   });
@@ -39,7 +53,6 @@ describe("colombiaGeodata", () => {
   it("filtra sugerencias ignorando tildes y mayúsculas", () => {
     const options = ["Bogotá", "Bucaramanga", "Barranquilla", "Medellín", "Envigado"];
     
-    // Con tilde o sin tilde debe coincidir "bog" -> "Bogotá"
     const resultBog = filterSuggestions("bog", options);
     expect(resultBog).toEqual(["Bogotá"]);
 

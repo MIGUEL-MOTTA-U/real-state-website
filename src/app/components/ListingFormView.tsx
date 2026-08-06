@@ -25,7 +25,12 @@ import {
 } from "../services/validation";
 import { parseFicha } from "../services/fichaParser";
 import { ComboboxInput } from "./ComboboxInput";
-import { getDepartments, getCities, getNeighborhoods } from "../services/colombiaGeodata";
+import {
+  getDepartments,
+  getCities,
+  getNeighborhoods,
+  CITIES_BY_DEPARTMENT,
+} from "../services/colombiaGeodata";
 
 type Tab = "general" | "location" | "pricing" | "areas" | "features" | "media";
 
@@ -244,6 +249,61 @@ export function ListingFormView({ listing, onBack, onSaved }: ListingFormViewPro
   const patch = (partial: Partial<ApiListing>) => setForm((f) => ({ ...f, ...partial }));
   const patchLocation = (partial: Partial<ApiListing["location"]>) =>
     setForm((f) => ({ ...f, location: { ...f.location, ...partial } }));
+
+  const handleDepartmentChange = (newState: string) => {
+    setForm((f) => {
+      const validCities = getCities(newState);
+      const cityMatches = validCities.some(
+        (c) => c.toLowerCase() === f.location.city.trim().toLowerCase()
+      );
+      const newCity = cityMatches ? f.location.city : "";
+      const validNeighborhoods = getNeighborhoods(newCity);
+      const neighborMatches = validNeighborhoods.some(
+        (n) => n.toLowerCase() === f.location.neighborhood.trim().toLowerCase()
+      );
+      const newNeighborhood = neighborMatches ? f.location.neighborhood : "";
+
+      return {
+        ...f,
+        location: {
+          ...f.location,
+          state: newState,
+          city: newCity,
+          neighborhood: newNeighborhood,
+        },
+      };
+    });
+  };
+
+  const handleCityChange = (newCity: string) => {
+    setForm((f) => {
+      let newState = f.location.state;
+      if (newCity && newCity.trim()) {
+        const foundDept = Object.entries(CITIES_BY_DEPARTMENT).find(([_, cities]) =>
+          cities.some((c) => c.toLowerCase() === newCity.trim().toLowerCase())
+        );
+        if (foundDept && (!newState || !getCities(newState).some(c => c.toLowerCase() === newCity.trim().toLowerCase()))) {
+          newState = foundDept[0];
+        }
+      }
+
+      const validNeighborhoods = getNeighborhoods(newCity);
+      const neighborMatches = validNeighborhoods.some(
+        (n) => n.toLowerCase() === f.location.neighborhood.trim().toLowerCase()
+      );
+      const newNeighborhood = neighborMatches ? f.location.neighborhood : "";
+
+      return {
+        ...f,
+        location: {
+          ...f.location,
+          state: newState,
+          city: newCity,
+          neighborhood: newNeighborhood,
+        },
+      };
+    });
+  };
   const patchPricing = (partial: Partial<ApiListing["pricing"]>) =>
     setForm((f) => ({ ...f, pricing: { ...f.pricing, ...partial } }));
   const patchAreas = (partial: Partial<ApiListing["areas"]>) =>
@@ -541,7 +601,7 @@ export function ListingFormView({ listing, onBack, onSaved }: ListingFormViewPro
           <ComboboxInput
             options={departmentsOptions}
             value={form.location.state}
-            onChange={(v) => patchLocation({ state: v })}
+            onChange={handleDepartmentChange}
             placeholder="Seleccionar o escribir departamento (ej. Antioquia, Bogotá D.C.)..."
           />
         </Field>
@@ -549,7 +609,7 @@ export function ListingFormView({ listing, onBack, onSaved }: ListingFormViewPro
           <ComboboxInput
             options={citiesOptions}
             value={form.location.city}
-            onChange={(v) => patchLocation({ city: v })}
+            onChange={handleCityChange}
             placeholder="Seleccionar o escribir ciudad (ej. Medellín, Bogotá)..."
             error={!!errors["location.city"]}
           />
