@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { AlertTriangle, Camera, CheckCircle2, Loader2 } from "lucide-react";
+import {
+  AlertTriangle, Camera, CheckCircle2, Loader2, Save, User, Building2,
+  MessageCircle, FileText, BarChart3, Shield, Phone, Mail, MapPin, Sparkles,
+} from "lucide-react";
 import { usersApi, uploadsApi, ApiError } from "../services/api";
 import { fetchProfileUser } from "../services/profile";
 import { AgentAvatar } from "./AgentAvatar";
@@ -79,17 +82,25 @@ interface TextField {
   label: string;
   type?: string;
   placeholder?: string;
+  icon?: typeof User;
+  span?: "half" | "full";
 }
 
 const CONTACT_FIELDS: TextField[] = [
-  { key: "name", label: "Nombre completo", type: "text" },
-  { key: "email", label: "Correo electrónico", type: "email" },
-  { key: "phone", label: "Teléfono", type: "tel", placeholder: "+57 300 123 4567" },
-  { key: "license", label: "Matrícula profesional", type: "text" },
-  { key: "headline", label: "Titular profesional", type: "text", placeholder: "Agente Inmobiliaria · Century 21 Colombia" },
-  { key: "whatsapp_link", label: "Link de WhatsApp", type: "url", placeholder: "https://wa.me/573001234567" },
-  { key: "office_name", label: "Nombre de la oficina", type: "text", placeholder: "Century 21 Colombia" },
-  { key: "office_address", label: "Dirección de la oficina", type: "text", placeholder: "Calle 70 #10-56, Bogotá D.C." },
+  { key: "name", label: "Nombre completo", type: "text", icon: User },
+  { key: "email", label: "Correo electrónico", type: "email", icon: Mail },
+  { key: "phone", label: "Teléfono", type: "tel", placeholder: "+57 300 123 4567", icon: Phone },
+  { key: "whatsapp_link", label: "Link de WhatsApp", type: "url", placeholder: "https://wa.me/573001234567", icon: MessageCircle },
+  { key: "license", label: "Matrícula profesional", type: "text", span: "half" },
+  { key: "headline", label: "Titular profesional", type: "text", placeholder: "Agente Inmobiliaria · Century 21 Colombia", span: "full" },
+];
+
+const OFFICE_FIELDS: TextField[] = [
+  { key: "office_name", label: "Nombre de la oficina", type: "text", placeholder: "Century 21 Colombia", icon: Building2 },
+  { key: "office_address", label: "Dirección de la oficina", type: "text", placeholder: "Calle 70 #10-56, Bogotá D.C.", icon: MapPin },
+];
+
+const SOCIAL_FIELDS: TextField[] = [
   { key: "instagram_url", label: "Instagram", type: "url", placeholder: "https://instagram.com/..." },
   { key: "linkedin_url", label: "LinkedIn", type: "url", placeholder: "https://linkedin.com/in/..." },
   { key: "facebook_url", label: "Facebook", type: "url", placeholder: "https://facebook.com/..." },
@@ -107,6 +118,64 @@ const STAT_FIELDS: TextField[] = [
   { key: "stats_satisfied", label: "Clientes satisfechos", placeholder: "98%" },
   { key: "stats_ranking", label: "Ranking / distinción", placeholder: "#1" },
 ];
+
+const inputClass =
+  "w-full border border-[#E8E4DB] text-[#1F2937] text-sm px-3 py-2.5 focus:outline-none focus:border-[#0B1F3A] focus:ring-1 focus:ring-[#C9A84C]/40 transition-colors bg-white placeholder-[#9CA3AF]";
+
+function FieldInput({ field, value, onChange }: { field: TextField; value: string; onChange: (v: string) => void }) {
+  const Icon = field.icon;
+  return (
+    <div className={field.span === "full" ? "md:col-span-2" : ""}>
+      <label className="text-[#6B7280] text-[10px] font-semibold uppercase tracking-wide block mb-1.5">
+        {field.label}
+      </label>
+      <div className="relative">
+        {Icon && (
+          <Icon
+            size={13}
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-[#9CA3AF] pointer-events-none"
+          />
+        )}
+        <input
+          type={field.type}
+          value={value}
+          placeholder={field.placeholder}
+          onChange={(e) => onChange(e.target.value)}
+          className={`${inputClass} ${Icon ? "pl-9" : ""}`}
+        />
+      </div>
+    </div>
+  );
+}
+
+function Section({
+  icon: Icon,
+  title,
+  description,
+  children,
+}: {
+  icon: typeof User;
+  title: string;
+  description: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="bg-white border border-[#E8E4DB]">
+      <header className="flex items-start gap-3 p-5 border-b border-[#F0EDE6]">
+        <div className="w-9 h-9 bg-[#0B1F3A] flex items-center justify-center shrink-0">
+          <Icon size={15} className="text-[#C9A84C]" />
+        </div>
+        <div>
+          <h2 className="text-[#0B1F3A] text-sm font-semibold" style={{ fontFamily: "'Playfair Display', serif" }}>
+            {title}
+          </h2>
+          <p className="text-[#6B7280] text-xs mt-0.5">{description}</p>
+        </div>
+      </header>
+      <div className="p-5">{children}</div>
+    </section>
+  );
+}
 
 /**
  * Perfil del agente inmobiliario, respaldado por /users del backend.
@@ -219,23 +288,63 @@ export function SettingsView() {
     }
   };
 
-  const inputClass =
-    "w-full border border-[#E8E4DB] text-[#1F2937] text-sm px-3 py-2 focus:outline-none focus:border-[#0B1F3A] transition-colors bg-white placeholder-[#9CA3AF]";
-
   return (
     <div style={{ fontFamily: "'Inter', sans-serif" }}>
-      <div className="mb-8">
-        <h1
-          className="text-[#0B1F3A]"
-          style={{ fontFamily: "'Playfair Display', serif", fontSize: "1.5rem", fontWeight: 600 }}
-        >
-          Configuración
-        </h1>
-        <p className="text-[#6B7280] text-sm mt-1">
-          Gestiona tu perfil: estos datos, textos y tu foto alimentan el sitio público.
-        </p>
+      {/* ── HERO DE PERFIL ── */}
+      <div className="bg-gradient-to-r from-[#0B1F3A] to-[#1F2937] text-white p-6 mb-6 flex flex-col md:flex-row md:items-center gap-5">
+        <div className="relative w-24 h-24 shrink-0">
+          <AgentAvatar
+            src={user?.avatar_url}
+            name={form.name}
+            className="w-24 h-24 rounded-full border-2 border-[#C9A84C]"
+            textClass="text-2xl"
+          />
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={!user || uploadingAvatar}
+            title={user ? "Cambiar foto de perfil" : "Guarda primero el perfil para subir tu foto"}
+            className="absolute -bottom-1 -right-1 w-8 h-8 bg-[#C9A84C] text-[#0B1F3A] rounded-full flex items-center justify-center hover:bg-white transition-colors disabled:opacity-50 shadow-md"
+          >
+            {uploadingAvatar ? <Loader2 size={13} className="animate-spin" /> : <Camera size={13} />}
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            className="hidden"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) void handleAvatarUpload(file);
+              e.target.value = "";
+            }}
+          />
+        </div>
+        <div className="flex-1 min-w-0">
+          <p className="text-[#C9A84C] text-[10px] font-semibold uppercase tracking-[0.2em] mb-1">Perfil del agente</p>
+          <h1
+            className="text-white leading-none mb-1 truncate"
+            style={{ fontFamily: "'Playfair Display', serif", fontSize: "1.6rem", fontWeight: 600 }}
+          >
+            {form.name || "Agente sin nombre"}
+          </h1>
+          <p className="text-white/70 text-sm truncate">
+            {form.headline || form.office_name || "Agente inmobiliario"}
+          </p>
+          {!user && (
+            <p className="text-[#C9A84C] text-xs mt-2 flex items-center gap-1">
+              <Sparkles size={11} /> Guarda el perfil para habilitar la subida de tu foto
+            </p>
+          )}
+        </div>
+        <div className="md:ml-auto flex flex-col items-start md:items-end gap-1 text-xs text-white/60">
+          {form.license && <p>Matrícula: <span className="text-white/90">{form.license}</span></p>}
+          {form.email && <p className="truncate max-w-[260px]">{form.email}</p>}
+          {form.phone && <p>{form.phone}</p>}
+        </div>
       </div>
 
+      {/* ── FEEDBACK ── */}
       {error && (
         <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 mb-4 flex items-center gap-2 text-sm">
           <AlertTriangle size={14} className="shrink-0" />
@@ -255,125 +364,100 @@ export function SettingsView() {
           <p className="text-sm">Cargando perfil...</p>
         </div>
       ) : (
-        <div className="grid md:grid-cols-3 gap-6">
-          <div className="md:col-span-1">
-            <div className="bg-white border border-[#E8E4DB] p-5 text-center">
-              <div className="relative w-20 h-20 mx-auto mb-3">
-                <AgentAvatar
-                  src={user?.avatar_url}
-                  name={form.name}
-                  className="w-20 h-20 rounded-full"
-                  textClass="text-xl"
-                />
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  disabled={!user || uploadingAvatar}
-                  title={user ? "Cambiar foto de perfil" : "Guarda primero el perfil para subir tu foto"}
-                  className="absolute -bottom-1 -right-1 w-7 h-7 bg-[#0B1F3A] text-white rounded-full flex items-center justify-center hover:bg-[#C9A84C] hover:text-[#0B1F3A] transition-colors disabled:opacity-50"
-                >
-                  {uploadingAvatar ? <Loader2 size={12} className="animate-spin" /> : <Camera size={12} />}
-                </button>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  className="hidden"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) void handleAvatarUpload(file);
-                    e.target.value = "";
-                  }}
-                />
-              </div>
-              <p className="text-[#0B1F3A] font-semibold text-sm">{form.name || "Agente"}</p>
-              <p className="text-[#6B7280] text-xs">{form.headline || "Century 21 Colombia"}</p>
-              {!user && (
-                <p className="text-[#6B7280] text-xs mt-3 bg-[#F0EDE6] p-2">
-                  Guarda el perfil para habilitar la subida de tu foto.
-                </p>
-              )}
+        <div className="space-y-5">
+          <Section
+            icon={User}
+            title="Datos de contacto"
+            description="Información personal y profesional que verá el cliente en el sitio público."
+          >
+            <div className="grid md:grid-cols-2 gap-4">
+              {CONTACT_FIELDS.map((f) => (
+                <FieldInput key={f.key} field={f} value={form[f.key]} onChange={set(f.key)} />
+              ))}
             </div>
-          </div>
+          </Section>
 
-          <div className="md:col-span-2 space-y-6">
-            <section className="bg-white border border-[#E8E4DB] p-5">
-              <p className="text-[#0B1F3A] text-xs font-semibold uppercase tracking-wide mb-4">
-                Datos de contacto
-              </p>
-              <div className="grid md:grid-cols-2 gap-4">
-                {CONTACT_FIELDS.map(({ key, label, type, placeholder }) => (
-                  <div key={key}>
-                    <label className="text-[#6B7280] text-xs font-semibold block mb-1.5">{label}</label>
-                    <input
-                      type={type}
-                      value={form[key]}
-                      placeholder={placeholder}
-                      onChange={set(key)}
-                      className={inputClass}
-                    />
-                  </div>
-                ))}
-              </div>
-            </section>
+          <Section
+            icon={Building2}
+            title="Oficina"
+            description="Datos de la oficina que se muestran en la sección de contacto."
+          >
+            <div className="grid md:grid-cols-2 gap-4">
+              {OFFICE_FIELDS.map((f) => (
+                <FieldInput key={f.key} field={f} value={form[f.key]} onChange={set(f.key)} />
+              ))}
+            </div>
+          </Section>
 
-            <section className="bg-white border border-[#E8E4DB] p-5">
-              <p className="text-[#0B1F3A] text-xs font-semibold uppercase tracking-wide mb-4">
-                Textos del sitio público
-              </p>
-              <div className="space-y-4">
-                {SITE_TEXTAREAS.map(({ key, label, placeholder }) => (
-                  <div key={key}>
-                    <label className="text-[#6B7280] text-xs font-semibold block mb-1.5">{label}</label>
-                    <textarea
-                      rows={3}
-                      value={form[key]}
-                      placeholder={placeholder}
-                      onChange={set(key)}
-                      className={`${inputClass} resize-y`}
-                    />
-                  </div>
-                ))}
-                <div>
-                  <label className="text-[#6B7280] text-xs font-semibold block mb-1.5">
-                    Reconocimientos (banda sobre la foto)
+          <Section
+            icon={MessageCircle}
+            title="Redes sociales"
+            description="Vincula tus redes para mostrarlas en el pie de página del sitio público."
+          >
+            <div className="grid md:grid-cols-3 gap-4">
+              {SOCIAL_FIELDS.map((f) => (
+                <FieldInput key={f.key} field={f} value={form[f.key]} onChange={set(f.key)} />
+              ))}
+            </div>
+          </Section>
+
+          <Section
+            icon={FileText}
+            title="Textos del sitio público"
+            description="Párrafos que alimentan el hero, la sección Nosotros y la banda de premios."
+          >
+            <div className="space-y-4">
+              {SITE_TEXTAREAS.map(({ key, label, placeholder }) => (
+                <div key={key}>
+                  <label className="text-[#6B7280] text-[10px] font-semibold uppercase tracking-wide block mb-1.5">
+                    {label}
                   </label>
-                  <input
-                    type="text"
-                    value={form.award_text}
-                    placeholder="Agente destacada 2022 · 2023 · 2024"
-                    onChange={set("award_text")}
-                    className={inputClass}
+                  <textarea
+                    rows={3}
+                    value={form[key]}
+                    placeholder={placeholder}
+                    onChange={set(key)}
+                    className={`${inputClass} resize-y leading-relaxed`}
                   />
                 </div>
+              ))}
+              <div>
+                <label className="text-[#6B7280] text-[10px] font-semibold uppercase tracking-wide block mb-1.5">
+                  Reconocimientos (banda sobre la foto)
+                </label>
+                <input
+                  type="text"
+                  value={form.award_text}
+                  placeholder="Agente destacada 2022 · 2023 · 2024"
+                  onChange={set("award_text")}
+                  className={inputClass}
+                />
               </div>
-            </section>
+            </div>
+          </Section>
 
-            <section className="bg-white border border-[#E8E4DB] p-5">
-              <p className="text-[#0B1F3A] text-xs font-semibold uppercase tracking-wide mb-4">
-                Estadísticas destacadas
-              </p>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                {STAT_FIELDS.map(({ key, label, placeholder }) => (
-                  <div key={key}>
-                    <label className="text-[#6B7280] text-xs font-semibold block mb-1.5">{label}</label>
-                    <input
-                      type="text"
-                      value={form[key]}
-                      placeholder={placeholder}
-                      onChange={set(key)}
-                      className={inputClass}
-                    />
-                  </div>
-                ))}
-              </div>
-            </section>
+          <Section
+            icon={BarChart3}
+            title="Estadísticas destacadas"
+            description="Cifras que se muestran en la banda azul del sitio público."
+          >
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {STAT_FIELDS.map((f) => (
+                <FieldInput key={f.key} field={f} value={form[f.key]} onChange={set(f.key)} />
+              ))}
+            </div>
+          </Section>
 
+          <div className="flex items-center gap-3 sticky bottom-0 bg-[#F8F7F4]/90 backdrop-blur py-3 -mx-6 px-6 border-t border-[#E8E4DB]">
+            <p className="text-[#6B7280] text-xs hidden md:block">
+              <Shield size={11} className="inline mr-1" /> Los cambios afectan el sitio público en producción tras recargar.
+            </p>
             <button
               onClick={() => void handleSave()}
               disabled={saving}
-              className="bg-[#0B1F3A] text-white px-5 py-2.5 text-sm font-semibold hover:bg-[#C9A84C] hover:text-[#0B1F3A] transition-colors disabled:opacity-50"
+              className="ml-auto flex items-center gap-2 bg-[#0B1F3A] text-white px-5 py-2.5 text-sm font-semibold hover:bg-[#C9A84C] hover:text-[#0B1F3A] transition-colors disabled:opacity-50"
             >
+              {saving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
               {saving ? "Guardando..." : "Guardar cambios"}
             </button>
           </div>

@@ -6,13 +6,20 @@ import {
 import { DashboardOverview } from "./DashboardOverview";
 import { ListingsTable } from "./ListingsTable";
 import { ListingFormView } from "./ListingFormView";
+import { ListingDetailView } from "./ListingDetailView";
 import { SettingsView } from "./SettingsView";
 import { AgentAvatar } from "./AgentAvatar";
 import { useListings } from "../hooks/useListings";
 import { useAgentProfile } from "../hooks/useAgentProfile";
 import type { ApiListing } from "../services/types";
 
-type DashView = "overview" | "listings" | "new-listing" | "edit-listing" | "settings";
+type DashView =
+  | "overview"
+  | "listings"
+  | "new-listing"
+  | "edit-listing"
+  | "detail-listing"
+  | "settings";
 
 interface DashboardShellProps {
   onLogout: () => void;
@@ -40,6 +47,7 @@ export function DashboardShell({ onLogout }: DashboardShellProps) {
     listings: "Propiedades",
     "new-listing": "Nueva propiedad",
     "edit-listing": "Editar propiedad",
+    "detail-listing": editingListing?.title || "Detalle de propiedad",
     settings: "Configuración",
   };
 
@@ -88,7 +96,7 @@ export function DashboardShell({ onLogout }: DashboardShellProps) {
               key={id}
               onClick={() => { setView(id); setSidebarOpen(false); }}
               className={`w-full flex items-center gap-3 px-3 py-2.5 text-sm transition-all group ${
-                view === id || (id === "listings" && view === "edit-listing")
+                view === id || (id === "listings" && (view === "edit-listing" || view === "detail-listing"))
                   ? "bg-[#C9A84C]/15 text-[#C9A84C] border-l-2 border-[#C9A84C]"
                   : "text-white/60 hover:text-white hover:bg-white/5 border-l-2 border-transparent"
               }`}
@@ -123,18 +131,26 @@ export function DashboardShell({ onLogout }: DashboardShellProps) {
 
         {/* User section */}
         <div className="p-4 border-t border-white/8">
-          <div className="flex items-center gap-2.5 mb-3">
+          <button
+            type="button"
+            onClick={() => { setView("settings"); setSidebarOpen(false); }}
+            className="w-full flex items-center gap-2.5 mb-3 text-left rounded-sm p-1 -m-1 hover:bg-white/5 focus:outline-none focus:bg-white/8 transition-colors group"
+            title="Ir a Configuración del perfil"
+          >
             <AgentAvatar
               src={profile.avatarUrl}
               name={profile.name}
-              className="w-8 h-8 rounded-full shrink-0"
+              className="w-8 h-8 rounded-full shrink-0 ring-1 ring-white/10 group-hover:ring-[#C9A84C] transition-all"
               textClass="text-[10px]"
             />
             <div className="flex-1 min-w-0">
-              <p className="text-white text-xs font-semibold truncate">{profile.name || "Agente"}</p>
+              <p className="text-white text-xs font-semibold truncate group-hover:text-[#C9A84C] transition-colors">
+                {profile.name || "Agente"}
+              </p>
               <p className="text-white/40 text-[10px] truncate">{profile.headline || "Agente inmobiliario"}</p>
             </div>
-          </div>
+            <ChevronRight size={12} className="text-white/30 group-hover:text-[#C9A84C] shrink-0" />
+          </button>
           <button
             onClick={onLogout}
             className="w-full flex items-center gap-2 text-white/50 hover:text-red-400 text-xs py-1.5 transition-colors"
@@ -196,6 +212,7 @@ export function DashboardShell({ onLogout }: DashboardShellProps) {
             <ListingsTable
               onNewListing={() => { setEditingListing(null); setView("new-listing"); }}
               onEditListing={(listing) => { setEditingListing(listing); setView("edit-listing"); }}
+              onViewListing={(listing) => { setEditingListing(listing); setView("detail-listing"); }}
             />
           )}
           {(view === "new-listing" || view === "edit-listing") && (
@@ -203,6 +220,12 @@ export function DashboardShell({ onLogout }: DashboardShellProps) {
               listing={view === "edit-listing" ? editingListing : null}
               onBack={() => setView("listings")}
               onSaved={(saved) => setEditingListing(saved)}
+            />
+          )}
+          {view === "detail-listing" && editingListing && (
+            <ListingDetailView
+              listing={editingListing}
+              onBack={() => setView("listings")}
             />
           )}
           {view === "settings" && <SettingsView />}

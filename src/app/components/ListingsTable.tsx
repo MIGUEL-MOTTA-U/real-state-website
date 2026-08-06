@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import {
   Search, ChevronUp, ChevronDown, ChevronsUpDown,
-  Edit, Archive, Trash2, Star,
+  Edit, Archive, Trash2, Star, Eye,
   Plus, Filter, CheckSquare, Square, Loader2, AlertTriangle, RefreshCw
 } from "lucide-react";
 import { useListings } from "../hooks/useListings";
@@ -22,9 +22,10 @@ function statusStyle(s: string) {
 interface ListingsTableProps {
   onNewListing: () => void;
   onEditListing: (listing: ApiListing) => void;
+  onViewListing?: (listing: ApiListing) => void;
 }
 
-export function ListingsTable({ onNewListing, onEditListing }: ListingsTableProps) {
+export function ListingsTable({ onNewListing, onEditListing, onViewListing }: ListingsTableProps) {
   const { listings, loading, error, refresh } = useListings();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("Todos");
@@ -319,6 +320,15 @@ export function ListingsTable({ onNewListing, onEditListing }: ListingsTableProp
                 <td className="px-4 py-3 text-[#6B7280] text-xs">{l.updated}</td>
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-0.5 relative">
+                    {onViewListing && (
+                      <button
+                        className="p-1.5 hover:bg-[#F0EDE6] text-[#6B7280] hover:text-[#0B1F3A] transition-colors"
+                        title="Ver ficha del inmueble"
+                        onClick={() => onViewListing(l.raw)}
+                      >
+                        <Eye size={13} />
+                      </button>
+                    )}
                     <button
                       className="p-1.5 hover:bg-[#F0EDE6] text-[#6B7280] hover:text-[#C9A84C] transition-colors"
                       title="Editar"
