@@ -24,6 +24,8 @@ import {
   MAX_DESCRIPTION_SHORT,
 } from "../services/validation";
 import { parseFicha } from "../services/fichaParser";
+import { ComboboxInput } from "./ComboboxInput";
+import { getDepartments, getCities, getNeighborhoods } from "../services/colombiaGeodata";
 
 type Tab = "general" | "location" | "pricing" | "areas" | "features" | "media";
 
@@ -203,6 +205,17 @@ export function ListingFormView({ listing, onBack, onSaved }: ListingFormViewPro
   const [importWarnings, setImportWarnings] = useState<string[]>([]);
 
   const isEdit = form.listing_id !== "";
+
+  // Opciones de geodatos para departamentos, ciudades y barrios
+  const departmentsOptions = useMemo(() => getDepartments(), []);
+  const citiesOptions = useMemo(
+    () => getCities(form.location.state),
+    [form.location.state]
+  );
+  const neighborhoodsOptions = useMemo(
+    () => getNeighborhoods(form.location.city),
+    [form.location.city]
+  );
 
   const handleFichaImport = async (file: File) => {
     setImporting(true);
@@ -525,13 +538,29 @@ export function ListingFormView({ listing, onBack, onSaved }: ListingFormViewPro
           <Select options={["Colombia", "Panamá", "México"]} value={form.location.country} onChange={(v) => patchLocation({ country: v })} placeholder="Seleccionar..." />
         </Field>
         <Field label="Departamento / Estado" required>
-          <Input value={form.location.state} onChange={(v) => patchLocation({ state: v })} placeholder="Antioquia" />
+          <ComboboxInput
+            options={departmentsOptions}
+            value={form.location.state}
+            onChange={(v) => patchLocation({ state: v })}
+            placeholder="Seleccionar o escribir departamento (ej. Antioquia, Bogotá D.C.)..."
+          />
         </Field>
         <Field label="Ciudad" required error={errors["location.city"]}>
-          <Input value={form.location.city} onChange={(v) => patchLocation({ city: v })} placeholder="Medellín" />
+          <ComboboxInput
+            options={citiesOptions}
+            value={form.location.city}
+            onChange={(v) => patchLocation({ city: v })}
+            placeholder="Seleccionar o escribir ciudad (ej. Medellín, Bogotá)..."
+            error={!!errors["location.city"]}
+          />
         </Field>
         <Field label="Barrio / Urbanización">
-          <Input value={form.location.neighborhood} onChange={(v) => patchLocation({ neighborhood: v })} placeholder="El Poblado" />
+          <ComboboxInput
+            options={neighborhoodsOptions}
+            value={form.location.neighborhood}
+            onChange={(v) => patchLocation({ neighborhood: v })}
+            placeholder="Seleccionar o escribir barrio (ej. El Poblado, Chicó)..."
+          />
         </Field>
         <Field label="Dirección" required>
           <Input value={form.location.address} onChange={(v) => patchLocation({ address: v })} placeholder="Calle 8 Sur # 43A-75" />
