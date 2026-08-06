@@ -9,6 +9,7 @@ import {
   isLogoutReturn,
   signOut,
 } from "./services/auth";
+import type { ApiListing } from "./services/types";
 
 // El sitio público es la primera pantalla: el panel y el login se cargan en
 // chunks aparte solo cuando se necesitan (mejor primera carga en redes lentas).
@@ -18,8 +19,11 @@ const LoginPage = lazy(() =>
 const DashboardShell = lazy(() =>
   import("./components/DashboardShell").then((m) => ({ default: m.DashboardShell })),
 );
+const ListingDetailView = lazy(() =>
+  import("./components/ListingDetailView").then((m) => ({ default: m.ListingDetailView })),
+);
 
-type AppView = "public" | "login" | "dashboard" | "auth-transition";
+type AppView = "public" | "login" | "dashboard" | "listing-detail" | "auth-transition";
 
 function ViewLoader() {
   return (
@@ -38,6 +42,8 @@ export default function App() {
     if (hasAuthCallbackParams() || isLogoutReturn()) return "auth-transition";
     return cognitoEnabled() && getSession() ? "dashboard" : "public";
   });
+  // Listing seleccionado cuando se navega desde PublicSite a la ficha detalle.
+  const [selectedListing, setSelectedListing] = useState<ApiListing | null>(null);
 
   // Retorno del Hosted UI de Cognito (?code=...): intercambia el código por
   // tokens y entra al panel sin pintar primero el sitio público.
@@ -70,7 +76,25 @@ export default function App() {
     <div className="size-full">
       {view === "auth-transition" && <ViewLoader />}
       {view === "public" && (
-        <PublicSite onNavigateToDashboard={() => setView("login")} />
+        <PublicSite
+          onNavigateToDashboard={() => setView("login")}
+          onViewListing={(listing) => {
+            setSelectedListing(listing);
+            setView("listing-detail");
+          }}
+        />
+      )}
+      {view === "listing-detail" && selectedListing && (
+        <Suspense fallback={<ViewLoader />}>
+          <ListingDetailView
+            listing={selectedListing}
+            backLabel="Volver al sitio"
+            onBack={() => {
+              setSelectedListing(null);
+              setView("public");
+            }}
+          />
+        </Suspense>
       )}
       {view === "login" && (
         <Suspense fallback={<ViewLoader />}>

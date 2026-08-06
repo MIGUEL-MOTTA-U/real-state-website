@@ -27,6 +27,8 @@ import {
 interface ListingDetailViewProps {
   listing: ApiListing;
   onBack: () => void;
+  /** Label for the back button. Defaults to "Volver al listado". */
+  backLabel?: string;
 }
 
 const PLACEHOLDER_IMG =
@@ -55,7 +57,7 @@ function operationBadgeClass(op: string) {
  *
  * No usa librerías nuevas: zoom con CSS transform controlado por estado.
  */
-export function ListingDetailView({ listing, onBack }: ListingDetailViewProps) {
+export function ListingDetailView({ listing, onBack, backLabel = "Volver al listado" }: ListingDetailViewProps) {
   const safePhotos = listingPhotos(listing, PLACEHOLDER_IMG);
   const amenities = listingAmenities(listing);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -131,7 +133,7 @@ export function ListingDetailView({ listing, onBack }: ListingDetailViewProps) {
           onClick={onBack}
           className="flex items-center gap-1.5 text-[#6B7280] hover:text-[#0B1F3A] text-sm transition-colors"
         >
-          <ArrowLeft size={14} /> Volver al listado
+          <ArrowLeft size={14} /> {backLabel}
         </button>
         <div className="flex items-center gap-2">
           <span className={`text-[10px] font-semibold uppercase tracking-wide px-2 py-1 ${statusBadgeClass(listing.publication_status)}`}>

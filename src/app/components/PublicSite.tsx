@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Phone, MessageCircle, Mail, MapPin, ChevronDown,
@@ -6,6 +6,7 @@ import {
   Instagram, Linkedin, Facebook, ArrowRight, Menu, X, Building2
 } from "lucide-react";
 import { listingsApi } from "../services/api";
+import type { ApiListing } from "../services/types";
 import { publishedFirst, toPublicCard } from "../services/mappers";
 import { whatsappHref } from "../services/profile";
 import { useAgentProfileState } from "../hooks/useAgentProfile";
@@ -13,6 +14,7 @@ import { AgentAvatar } from "./AgentAvatar";
 
 interface PublicSiteProps {
   onNavigateToDashboard: () => void;
+  onViewListing: (listing: ApiListing) => void;
 }
 
 /** Tarjeta que renderiza la grilla de propiedades destacadas. */
@@ -57,9 +59,10 @@ function StatusBadge({ label }: { label: string }) {
   );
 }
 
-export function PublicSite({ onNavigateToDashboard }: PublicSiteProps) {
+export function PublicSite({ onNavigateToDashboard, onViewListing }: PublicSiteProps) {
   const { t } = useTranslation();
   const [remoteListings, setRemoteListings] = useState<ListingCardData[] | null>(null);
+  const [remoteListingsRaw, setRemoteListingsRaw] = useState<ApiListing[] | null>(null);
 
   // Perfil real del agente (VITE_PROFILE_USER_ID). Los datos personales sin
   // valor no se muestran: no hay información mockeada de perfil.
@@ -103,26 +106,28 @@ export function PublicSite({ onNavigateToDashboard }: PublicSiteProps) {
       .list()
       .then((all) => {
         if (cancelled) return;
-        const cards = publishedFirst(all ?? [])
-          .slice(0, 6)
-          .map((l) => {
-            const card = toPublicCard(l);
-            return {
-              id: card.id,
-              title: card.title,
-              price: card.price,
-              area: card.area,
-              location: card.location,
-              status: [
-                ...(card.featured ? [t("public.listings.status.featured")] : []),
-                card.operation,
-              ],
-              beds: card.beds,
-              baths: card.baths,
-              img: card.img,
-            } satisfies ListingCardData;
-          });
-        if (cards.length > 0) setRemoteListings(cards);
+        const published = publishedFirst(all ?? []).slice(0, 6);
+        const cards = published.map((l) => {
+          const card = toPublicCard(l);
+          return {
+            id: card.id,
+            title: card.title,
+            price: card.price,
+            area: card.area,
+            location: card.location,
+            status: [
+              ...(card.featured ? [t("public.listings.status.featured")] : []),
+              card.operation,
+            ],
+            beds: card.beds,
+            baths: card.baths,
+            img: card.img,
+          } satisfies ListingCardData;
+        });
+        if (cards.length > 0) {
+          setRemoteListings(cards);
+          setRemoteListingsRaw(published);
+        }
       })
       .catch(() => {
         /* sin API: se conservan las tarjetas estáticas */
@@ -131,6 +136,14 @@ export function PublicSite({ onNavigateToDashboard }: PublicSiteProps) {
       cancelled = true;
     };
   }, [t]);
+
+  // Lookup de los listings crudos para abrir la ficha al hacer click.
+  // Solo se usa con tarjetas remotas; las estáticas no tienen ficha.
+  const rawById = useMemo(() => {
+    const map = new Map<string, ApiListing>();
+    for (const l of remoteListingsRaw ?? []) map.set(l.listing_id, l);
+    return map;
+  }, [remoteListingsRaw]);
 
   const LISTINGS: ListingCardData[] = remoteListings ?? [
     {
@@ -522,6 +535,10 @@ export function PublicSite({ onNavigateToDashboard }: PublicSiteProps) {
               <article
                 key={p.id}
                 className="bg-white group overflow-hidden cursor-pointer hover:shadow-xl transition-shadow duration-300"
+                onClick={() => {
+                  const raw = rawById.get(String(p.id));
+                  if (raw) onViewListing(raw);
+                }}
               >
                 <div className="relative overflow-hidden" style={{ aspectRatio: "4/3" }}>
                   <img
@@ -556,7 +573,14 @@ export function PublicSite({ onNavigateToDashboard }: PublicSiteProps) {
                     <span>{p.area} m²</span>
                     <span>{p.beds} {t('public.listings.beds')}</span>
                     <span>{p.baths} {t('public.listings.baths')}</span>
-                    <button className="ml-auto text-[#0B1F3A] font-medium hover:text-[#C9A84C] transition-colors text-xs">
+                    <button
+                      className="ml-auto text-[#0B1F3A] font-medium hover:text-[#C9A84C] transition-colors text-xs"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        const raw = rawById.get(String(p.id));
+                        if (raw) onViewListing(raw);
+                      }}
+                    >
                       {t('public.listings.more')}
                     </button>
                   </div>
