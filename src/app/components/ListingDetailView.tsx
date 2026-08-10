@@ -24,6 +24,7 @@ import {
   listingPhotos,
   listingStructure,
 } from "./listingDetailHelpers";
+import { emitViewEnd, emitViewStart } from "../services/visits";
 
 interface ListingDetailViewProps {
   listing: ApiListing;
@@ -94,6 +95,18 @@ export function ListingDetailView({ listing, onBack, backLabel = "Volver al list
     setActiveIndex(0);
     setLightboxOpen(false);
     setZoom({ open: false, x: 50, y: 50, scale: 1 });
+  }, [listing.listing_id]);
+
+  // Tracking anónimo de la ficha (DEC-006..DEC-010). Emite view_start
+  // al montar/cambiar y view_end al desmontar/cambiar. Es best-effort:
+  // los emisores fallan en silencio y nunca lanzan.
+  useEffect(() => {
+    const listingId = listing.listing_id;
+    const startedAt = performance.now();
+    emitViewStart(listingId);
+    return () => {
+      emitViewEnd(listingId, performance.now() - startedAt);
+    };
   }, [listing.listing_id]);
 
   // Cerrar lightbox con ESC y navegar con flechas.
