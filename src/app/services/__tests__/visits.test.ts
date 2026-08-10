@@ -96,7 +96,7 @@ describe("getVisitorId", () => {
 
 describe("emitViewStart", () => {
   it("hace POST a /visits con el cuerpo correcto", () => {
-    const { beacon } = stubBrowser({ hasBeacon: true });
+    stubBrowser({ hasBeacon: true });
     const spy = mockFetch();
 
     emitViewStart("listing-123");
@@ -107,6 +107,7 @@ describe("emitViewStart", () => {
     expect(init.method).toBe("POST");
     expect(init.headers["Content-Type"]).toBe("application/json");
     expect(init.keepalive).toBe(true);
+    expect(init.credentials).toBe("omit");
     const body = JSON.parse(init.body);
     expect(body).toEqual({
       visitor_id: "v-ya-estaba",
@@ -114,11 +115,9 @@ describe("emitViewStart", () => {
       event_type: "view_start",
       source: "public",
     });
-    // view_start siempre usa fetch, nunca beacon.
-    expect(beacon).not.toHaveBeenCalled();
   });
 
-  it("no incluye duration_ms (el back lo recalcula, DEC-009)", () => {
+  it("no incluye duration_ms en view_start", () => {
     stubBrowser({ initialVisitorId: "v-1" });
     const spy = mockFetch();
 
@@ -140,76 +139,30 @@ describe("emitViewStart", () => {
 // ─── emitViewEnd ───────────────────────────────────────────────────────────
 
 describe("emitViewEnd", () => {
-  it("usa sendBeacon cuando está disponible", () => {
-    const { beacon } = stubBrowser({ hasBeacon: true });
-
-    emitViewEnd("listing-1", 4321);
-
-    expect(beacon).toHaveBeenCalledTimes(1);
-    const [url, blob] = beacon.mock.calls[0];
-    expect(url).toBe("http://localhost:8080/visits");
-    expect(blob).toBeInstanceOf(Blob);
-    expect(blob.type).toBe("application/json");
-  });
-
-  it("el payload del beacon tiene event_type=view_end y duration_ms", async () => {
-    const { beacon } = stubBrowser({ hasBeacon: true });
-
-    emitViewEnd("listing-abc", 9999);
-
-    const blob = beacon.mock.calls[0][1] as Blob;
-    const text = await blob.text();
-    const body = JSON.parse(text);
-    expect(body).toEqual({
-      visitor_id: "v-ya-estaba",
-      listing_id: "listing-abc",
-      event_type: "view_end",
-      source: "public",
-      duration_ms: 9999,
-    });
-  });
-
-  it("incluye durationMs en el payload para fallback en el servidor", async () => {
-    const { beacon } = stubBrowser({ hasBeacon: true });
-
-    emitViewEnd("listing-1", 4321);
-
-    const blob = beacon.mock.calls[0][1] as Blob;
-    const body = JSON.parse(await blob.text());
-    expect(body).toHaveProperty("duration_ms", 4321);
-  });
-
-  it("cae a fetch con keepalive cuando sendBeacon no está disponible", () => {
-    stubBrowser({ hasBeacon: false });
+  it("hace POST a /visits con keepalive, credentials omit y duration_ms", () => {
+    stubBrowser({ initialVisitorId: "v-ya-estaba" });
     const spy = mockFetch();
 
-    emitViewEnd("listing-1", 1000);
+    emitViewEnd("listing-1", 4321);
 
     expect(spy).toHaveBeenCalledTimes(1);
     const [url, init] = spy.mock.calls[0];
     expect(url).toBe("http://localhost:8080/visits");
     expect(init.method).toBe("POST");
     expect(init.keepalive).toBe(true);
+    expect(init.credentials).toBe("omit");
     const body = JSON.parse(init.body);
-    expect(body.event_type).toBe("view_end");
-  });
-
-  it("cae a fetch cuando sendBeacon devuelve false (cuota excedida)", () => {
-    stubBrowser({
-      hasBeacon: true,
-      beaconImpl: () => false, // sendBeacon falló
+    expect(body).toEqual({
+      visitor_id: "v-ya-estaba",
+      listing_id: "listing-1",
+      event_type: "view_end",
+      source: "public",
+      duration_ms: 4321,
     });
-    const spy = mockFetch();
-
-    emitViewEnd("listing-1", 1000);
-
-    // Tras el fallo del beacon, debe haber recurrido a fetch.
-    expect(spy).toHaveBeenCalledTimes(1);
-    expect(JSON.parse(spy.mock.calls[0][1].body).event_type).toBe("view_end");
   });
 
-  it("falla silenciosamente si sendBeacon no existe y fetch rechaza", () => {
-    stubBrowser({ hasBeacon: false });
+  it("falla silenciosamente si fetch rechaza", () => {
+    stubBrowser({ initialVisitorId: "v-1" });
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("kaboom")));
 
     expect(() => emitViewEnd("listing-1", 1000)).not.toThrow();

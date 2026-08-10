@@ -50,37 +50,18 @@ interface VisitPayload {
 }
 
 // `send` queda interno: lo único público es `emitViewStart`/`emitViewEnd`.
-// Decide transporte según useBeacon (false → fetch keepalive, true →
-// sendBeacon cuando esté disponible; si el beacon rechaza, fallback
-// a fetch para no perder el evento — DEC-010, "falla silenciosa"
-// admite cualquier camino siempre que la UX no se rompa).
-function send(payload: VisitPayload, useBeacon: boolean): void {
+// Usa `fetch` con `keepalive: true` y `credentials: "omit"` para garantizar que
+// los eventos se entreguen sin causar conflictos de política CORS por credenciales.
+function send(payload: VisitPayload): void {
   const body = JSON.stringify(payload);
   const url = `${apiBaseUrl()}${VISITS_PATH}`;
 
-  if (
-    useBeacon &&
-    typeof navigator !== "undefined" &&
-    typeof navigator.sendBeacon === "function"
-  ) {
-    // sendBeacon exige Blob; tipamos el body como JSON para que el
-    // controller del back (DisallowUnknownFields + Content-Type check)
-    // lo parsee igual que un POST normal. Si el navegador rechaza el
-    // beacon (cuota excedida, payload >64 KB), recurrimos a fetch.
-    const blob = new Blob([body], { type: "application/json" });
-    if (navigator.sendBeacon(url, blob)) {
-      return;
-    }
-  }
-
-  // fetch con keepalive: el navegador encola la petición aunque la
-  // página se esté cerrando. La promesa se vacía: las excepciones
-  // nunca salen al caller.
   void fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body,
     keepalive: true,
+    credentials: "omit",
   }).catch(() => {
     // intentionally silent — DEC-010
   });
@@ -93,15 +74,12 @@ function send(payload: VisitPayload, useBeacon: boolean): void {
  */
 export function emitViewStart(listingId: string): void {
   try {
-    send(
-      {
-        visitor_id: getVisitorId(),
-        listing_id: listingId,
-        event_type: "view_start",
-        source: "public",
-      },
-      false,
-    );
+    send({
+      visitor_id: getVisitorId(),
+      listing_id: listingId,
+      event_type: "view_start",
+      source: "public",
+    });
   } catch {
     // intentionally silent — DEC-010
   }
@@ -113,16 +91,13 @@ export function emitViewStart(listingId: string): void {
  */
 export function emitViewEnd(listingId: string, durationMs: number): void {
   try {
-    send(
-      {
-        visitor_id: getVisitorId(),
-        listing_id: listingId,
-        event_type: "view_end",
-        source: "public",
-        duration_ms: durationMs > 0 ? Math.round(durationMs) : undefined,
-      },
-      true,
-    );
+    send({
+      visitor_id: getVisitorId(),
+      listing_id: listingId,
+      event_type: "view_end",
+      source: "public",
+      duration_ms: durationMs > 0 ? Math.round(durationMs) : undefined,
+    });
   } catch {
     // intentionally silent — DEC-010
   }
