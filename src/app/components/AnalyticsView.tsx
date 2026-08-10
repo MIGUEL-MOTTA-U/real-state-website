@@ -5,6 +5,7 @@ import {
   Eye,
   Loader2,
   RefreshCw,
+  Timer,
   Users,
 } from "lucide-react";
 import { analyticsApi, ApiError } from "../services/api";
@@ -142,7 +143,7 @@ export function AnalyticsView() {
       </div>
 
       {/* ── KPI ROW ── */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-6">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
         <KpiCard
           icon={Eye}
           label="Vistas totales"
@@ -164,6 +165,14 @@ export function AnalyticsView() {
           value={kpis.ranked}
           color="bg-[#1F2937]"
           iconColor="text-white"
+        />
+        <KpiCard
+          icon={Timer}
+          label="Duración media"
+          value={formatDuration(kpis.avgDurationAcrossRanked)}
+          color="bg-[#0B1F3A]"
+          textColor="text-white"
+          iconColor="text-[#C9A84C]"
         />
       </div>
 
@@ -217,7 +226,10 @@ export function AnalyticsView() {
                   <th className="px-5 py-2 text-left font-semibold">#</th>
                   <th className="px-5 py-2 text-left font-semibold">Inmueble</th>
                   <th className="px-5 py-2 text-right font-semibold">Vistas</th>
-                  <th className="px-5 py-2 text-right font-semibold">Visitantes únicos</th>
+                  <th className="px-5 py-2 text-right font-semibold">Visitantes</th>
+                  <th className="px-5 py-2 text-right font-semibold">p50</th>
+                  <th className="px-5 py-2 text-right font-semibold">p95</th>
+                  <th className="px-5 py-2 text-right font-semibold">Media</th>
                 </tr>
               </thead>
               <tbody>
@@ -252,6 +264,15 @@ export function AnalyticsView() {
                       <td className="px-5 py-2.5 text-right text-[#1F2937]">
                         {row.unique_visitors}
                       </td>
+                      <td className="px-5 py-2.5 text-right text-[#0B1F3A] font-medium tabular-nums">
+                        {formatDuration(row.p50_duration_ms)}
+                      </td>
+                      <td className="px-5 py-2.5 text-right text-[#0B1F3A] font-medium tabular-nums">
+                        {formatDuration(row.p95_duration_ms)}
+                      </td>
+                      <td className="px-5 py-2.5 text-right text-[#0B1F3A] font-semibold tabular-nums">
+                        {formatDuration(Math.round(row.avg_duration_ms))}
+                      </td>
                     </tr>
                   );
                 })}
@@ -260,6 +281,12 @@ export function AnalyticsView() {
           </div>
         )}
       </div>
+
+      <p className="text-[#6B7280] text-[10px] mt-3">
+        Las duraciones se calculan emparejando eventos de apertura y
+        cierre dentro de una ventana de 30 minutos por visitante
+        (DEC-009). Las duraciones p50 y p95 son percentiles 50 y 95.
+      </p>
     </div>
   );
 }
