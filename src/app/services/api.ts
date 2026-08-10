@@ -2,7 +2,14 @@
 // Punto único de integración: con Cognito configurado (Etapa 2), cada
 // petición adjunta el ID token como Bearer para el JWT authorizer.
 import { getIdToken } from "./auth";
-import type { ApiAsset, ApiErrorBody, ApiListing, ApiUser } from "./types";
+import type {
+  AnalyticsWindow,
+  ApiAnalyticsListingsResponse,
+  ApiAsset,
+  ApiErrorBody,
+  ApiListing,
+  ApiUser,
+} from "./types";
 
 const DEFAULT_LOCAL_API = "http://localhost:8080";
 
@@ -124,4 +131,19 @@ export const uploadsApi = {
   getUrl: (id: string) => request<ApiAsset>(`/uploads/${encodeURIComponent(id)}/url`),
   remove: (id: string) =>
     request<void>(`/uploads/${encodeURIComponent(id)}`, { method: "DELETE" }),
+};
+
+// ─── Analytics (visitas) ───────────────────────────────────────────────────
+
+export const analyticsApi = {
+  /**
+   * Ranking de inmuebles más vistos en una ventana (`7d` o `30d`).
+   * Endpoint protegido por el JWT guard — `request()` adjunta el
+   * `Authorization: Bearer <id_token>` automáticamente cuando hay
+   * sesión Cognito activa.
+   */
+  listListings: (window: AnalyticsWindow) =>
+    request<ApiAnalyticsListingsResponse>(
+      `/analytics/listings?window=${encodeURIComponent(window)}`,
+    ),
 };

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ApiError, apiBaseUrl, listingsApi, uploadsApi, usersApi } from "../api";
+import { analyticsApi, ApiError, apiBaseUrl, listingsApi, uploadsApi, usersApi } from "../api";
 import { emptyListing } from "../types";
 
 function mockFetch(status: number, body: unknown) {
@@ -124,5 +124,83 @@ describe("uploadsApi", () => {
     expect(form.get("entity_type")).toBe("listing_photo");
     expect(form.get("entity_id")).toBe("abc");
     expect(form.getAll("files")).toHaveLength(1);
+  });
+});
+
+describe("analyticsApi", () => {
+  it("pide GET /analytics/listings con window=7d", async () => {
+    const spy = mockFetch(200, { window: "7d", items: [] });
+
+    const result = await analyticsApi.listListings("7d");
+
+    expect(spy.mock.calls[0][0]).toBe(
+      "http://localhost:8080/analytics/listings?window=7d",
+    );
+    expect(result.window).toBe("7d");
+    expect(result.items).toEqual([]);
+  });
+
+  it("pide GET /analytics/listings con window=30d", async () => {
+    const spy = mockFetch(200, { window: "30d", items: [] });
+
+    await analyticsApi.listListings("30d");
+
+    expect(spy.mock.calls[0][0]).toBe(
+      "http://localhost:8080/analytics/listings?window=30d",
+    );
+  });
+
+  it("mapea la respuesta del back con sus items tal cual", async () => {
+    const payload = {
+      window: "7d",
+      items: [
+        {
+          listing_id: "l1",
+          unique_visitors: 12,
+          total_views: 18,
+          avg_duration_ms: 3500.5,
+          p50_duration_ms: 2000,
+          p95_duration_ms: 8000,
+        },
+        {
+          listing_id: "l2",
+          unique_visitors: 3,
+          total_views: 3,
+          avg_duration_ms: 0,
+          p50_duration_ms: 0,
+          p95_duration_ms: 0,
+        },
+      ],
+    };
+    mockFetch(200, payload);
+
+    const result = await analyticsApi.listListings("7d");
+
+    expect(result.items).toHaveLength(2);
+    expect(result.items[0]).toMatchObject({
+      listing_id: "l1",
+      unique_visitors: 12,
+      total_views: 18,
+      avg_duration_ms: 3500.5,
+    });
+  });
+
+  it("propaga 401 del guard como ApiError", async () => {
+    mockFetch(401, { code: "UNAUTHORIZED", message: "invalid or expired token", status: 401 });
+
+    await expect(analyticsApi.listListings("7d")).rejects.toMatchObject({
+      name: "ApiError",
+      code: "UNAUTHORIZED",
+      status: 401,
+    });
+  });
+
+  it("propaga 400 por ventana inválida como ApiError", async () => {
+    mockFetch(400, { code: "BAD_REQUEST", message: "invalid window", status: 400 });
+
+    await expect(analyticsApi.listListings("7d")).rejects.toMatchObject({
+      code: "BAD_REQUEST",
+      status: 400,
+    });
   });
 });

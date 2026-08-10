@@ -1,13 +1,14 @@
 import { useState } from "react";
 import {
   LayoutDashboard, Building2, PlusSquare, Settings,
-  LogOut, ChevronRight, Search, Menu
+  LogOut, ChevronRight, Search, Menu, BarChart3,
 } from "lucide-react";
 import { DashboardOverview } from "./DashboardOverview";
 import { ListingsTable } from "./ListingsTable";
 import { ListingFormView } from "./ListingFormView";
 import { ListingDetailView } from "./ListingDetailView";
 import { SettingsView } from "./SettingsView";
+import { AnalyticsView } from "./AnalyticsView";
 import { AgentAvatar } from "./AgentAvatar";
 import { useListings } from "../hooks/useListings";
 import { useAgentProfile } from "../hooks/useAgentProfile";
@@ -19,7 +20,8 @@ type DashView =
   | "new-listing"
   | "edit-listing"
   | "detail-listing"
-  | "settings";
+  | "settings"
+  | "analytics";
 
 interface DashboardShellProps {
   onLogout: () => void;
@@ -29,6 +31,7 @@ const NAV_ITEMS: { id: DashView; icon: typeof LayoutDashboard; label: string }[]
   { id: "overview", icon: LayoutDashboard, label: "Resumen" },
   { id: "listings", icon: Building2, label: "Propiedades" },
   { id: "new-listing", icon: PlusSquare, label: "Nueva propiedad" },
+  { id: "analytics", icon: BarChart3, label: "Analítica" },
   { id: "settings", icon: Settings, label: "Configuración" },
 ];
 
@@ -49,6 +52,7 @@ export function DashboardShell({ onLogout }: DashboardShellProps) {
     "edit-listing": "Editar propiedad",
     "detail-listing": editingListing?.title || "Detalle de propiedad",
     settings: "Configuración",
+    analytics: "Analítica",
   };
 
   return (
@@ -229,6 +233,7 @@ export function DashboardShell({ onLogout }: DashboardShellProps) {
             />
           )}
           {view === "settings" && <SettingsView />}
+          {view === "analytics" && <AnalyticsView />}
         </main>
       </div>
     </div>

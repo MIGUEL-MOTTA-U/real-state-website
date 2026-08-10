@@ -195,6 +195,32 @@ export interface ApiErrorBody {
 }
 
 /**
+ * Una fila del ranking devuelto por `GET /analytics/listings`. Espejo
+ * del tipo `ListingVisitStats` del backend (P-021). `avg_duration_ms`
+ * puede ser fraccionario; los percentiles se redondean a entero en
+ * el back.
+ */
+export interface ApiListingVisitStats {
+  listing_id: string;
+  unique_visitors: number;
+  total_views: number;
+  avg_duration_ms: number;
+  /** Percentil 50 (mediana) redondeado a entero en el back. */
+  p50_duration_ms: number;
+  /** Percentil 95 redondeado a entero en el back. */
+  p95_duration_ms: number;
+}
+
+/** Ventanas aceptadas por el endpoint `/analytics/listings`. */
+export type AnalyticsWindow = "7d" | "30d";
+
+/** Respuesta del endpoint `/analytics/listings`. */
+export interface ApiAnalyticsListingsResponse {
+  window: AnalyticsWindow;
+  items: ApiListingVisitStats[];
+}
+
+/**
  * Rellena con valores por defecto los campos que registros antiguos del
  * backend no traen (ej. features.tags llega como null en listings creados
  * antes de que existiera el campo). Úsalo antes de editar un listing.
