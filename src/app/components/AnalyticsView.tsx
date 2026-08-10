@@ -5,7 +5,6 @@ import {
   Eye,
   Loader2,
   RefreshCw,
-  Timer,
   Users,
 } from "lucide-react";
 import { analyticsApi, ApiError } from "../services/api";
@@ -143,7 +142,7 @@ export function AnalyticsView() {
       </div>
 
       {/* ── KPI ROW ── */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-6">
         <KpiCard
           icon={Eye}
           label="Vistas totales"
@@ -156,6 +155,7 @@ export function AnalyticsView() {
           label="Visitantes únicos"
           value={kpis.visitors}
           color="bg-[#C9A84C]"
+          textColor="text-[#0B1F3A]"
           iconColor="text-[#0B1F3A]"
         />
         <KpiCard
@@ -164,13 +164,6 @@ export function AnalyticsView() {
           value={kpis.ranked}
           color="bg-[#1F2937]"
           iconColor="text-white"
-        />
-        <KpiCard
-          icon={Timer}
-          label="Duración media"
-          value={formatDuration(kpis.avgDurationAcrossRanked)}
-          color="bg-[#E8E4DB]"
-          iconColor="text-[#0B1F3A]"
         />
       </div>
 
@@ -224,10 +217,7 @@ export function AnalyticsView() {
                   <th className="px-5 py-2 text-left font-semibold">#</th>
                   <th className="px-5 py-2 text-left font-semibold">Inmueble</th>
                   <th className="px-5 py-2 text-right font-semibold">Vistas</th>
-                  <th className="px-5 py-2 text-right font-semibold">Visitantes</th>
-                  <th className="px-5 py-2 text-right font-semibold">p50</th>
-                  <th className="px-5 py-2 text-right font-semibold">p95</th>
-                  <th className="px-5 py-2 text-right font-semibold">Media</th>
+                  <th className="px-5 py-2 text-right font-semibold">Visitantes únicos</th>
                 </tr>
               </thead>
               <tbody>
@@ -262,15 +252,6 @@ export function AnalyticsView() {
                       <td className="px-5 py-2.5 text-right text-[#1F2937]">
                         {row.unique_visitors}
                       </td>
-                      <td className="px-5 py-2.5 text-right text-[#6B7280] tabular-nums">
-                        {formatDuration(row.p50_duration_ms)}
-                      </td>
-                      <td className="px-5 py-2.5 text-right text-[#6B7280] tabular-nums">
-                        {formatDuration(row.p95_duration_ms)}
-                      </td>
-                      <td className="px-5 py-2.5 text-right text-[#6B7280] tabular-nums">
-                        {formatDuration(Math.round(row.avg_duration_ms))}
-                      </td>
                     </tr>
                   );
                 })}
@@ -279,12 +260,6 @@ export function AnalyticsView() {
           </div>
         )}
       </div>
-
-      <p className="text-[#9CA3AF] text-[10px] mt-3">
-        Las duraciones se calculan emparejando eventos de apertura y
-        cierre dentro de una ventana de 30 segundos por visitante
-        (DEC-009). Las duraciones p50 y p95 son percentiles 50 y 95.
-      </p>
     </div>
   );
 }
@@ -296,25 +271,27 @@ function KpiCard({
   label,
   value,
   color,
+  textColor = "text-white",
   iconColor,
 }: {
   icon: typeof Eye;
   label: string;
   value: number | string;
   color: string;
+  textColor?: string;
   iconColor: string;
 }) {
   return (
-    <div className={`${color} text-white p-4 flex items-center gap-3`}>
-      <div className={`${iconColor} bg-white/10 p-2`}>
+    <div className={`${color} ${textColor} p-4 flex items-center gap-3 border border-[#E8E4DB]/40 shadow-xs`}>
+      <div className={`${iconColor} bg-black/10 p-2 rounded-xs`}>
         <Icon size={18} />
       </div>
       <div className="min-w-0">
-        <p className="text-[10px] uppercase tracking-wide opacity-70 leading-none">
+        <p className="text-[10px] uppercase tracking-wide font-semibold opacity-85 leading-none">
           {label}
         </p>
         <p
-          className="text-xl font-semibold leading-tight mt-1 tabular-nums truncate"
+          className="text-xl font-bold leading-tight mt-1 tabular-nums truncate"
           style={{ fontFamily: "'Playfair Display', serif" }}
         >
           {value}

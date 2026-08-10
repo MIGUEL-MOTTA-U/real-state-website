@@ -46,6 +46,7 @@ interface VisitPayload {
   listing_id: string;
   event_type: "view_start" | "view_end";
   source: "public" | "admin";
+  duration_ms?: number;
 }
 
 // `send` queda interno: lo único público es `emitViewStart`/`emitViewEnd`.
@@ -107,12 +108,10 @@ export function emitViewStart(listingId: string): void {
 }
 
 /**
- * Emite un evento de cierre de ficha. `durationMs` se ignora
- * (DEC-009: el back lo recalcula); el parámetro queda en la firma
- * para que el caller no calcule nada y para futuro uso.
+ * Emite un evento de cierre de ficha con la duración calculada en ms.
  * Llamar en la limpieza del `useEffect`.
  */
-export function emitViewEnd(listingId: string, _durationMs: number): void {
+export function emitViewEnd(listingId: string, durationMs: number): void {
   try {
     send(
       {
@@ -120,6 +119,7 @@ export function emitViewEnd(listingId: string, _durationMs: number): void {
         listing_id: listingId,
         event_type: "view_end",
         source: "public",
+        duration_ms: durationMs > 0 ? Math.round(durationMs) : undefined,
       },
       true,
     );

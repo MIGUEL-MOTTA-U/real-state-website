@@ -152,7 +152,7 @@ describe("emitViewEnd", () => {
     expect(blob.type).toBe("application/json");
   });
 
-  it("el payload del beacon tiene event_type=view_end", async () => {
+  it("el payload del beacon tiene event_type=view_end y duration_ms", async () => {
     const { beacon } = stubBrowser({ hasBeacon: true });
 
     emitViewEnd("listing-abc", 9999);
@@ -165,17 +165,18 @@ describe("emitViewEnd", () => {
       listing_id: "listing-abc",
       event_type: "view_end",
       source: "public",
+      duration_ms: 9999,
     });
   });
 
-  it("ignora durationMs — el back lo recalcula (DEC-009)", async () => {
+  it("incluye durationMs en el payload para fallback en el servidor", async () => {
     const { beacon } = stubBrowser({ hasBeacon: true });
 
     emitViewEnd("listing-1", 4321);
 
     const blob = beacon.mock.calls[0][1] as Blob;
     const body = JSON.parse(await blob.text());
-    expect(body).not.toHaveProperty("duration_ms");
+    expect(body).toHaveProperty("duration_ms", 4321);
   });
 
   it("cae a fetch con keepalive cuando sendBeacon no está disponible", () => {
