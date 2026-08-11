@@ -121,7 +121,7 @@ export function AnalyticsView() {
           </p>
         </div>
 
-        <div className="flex items-center gap-1 border border-[#E8E4DB] p-1 bg-white">
+        <div className="flex items-center gap-1 border border-[#E8E4DB] p-1 bg-white overflow-x-auto max-w-full">
           {WINDOWS.map(({ id, label }) => {
             const active = windowSel === id;
             return (
@@ -129,7 +129,7 @@ export function AnalyticsView() {
                 key={id}
                 type="button"
                 onClick={() => setWindowSel(id)}
-                className={`px-3 py-1.5 text-xs font-semibold transition-colors ${
+                className={`shrink-0 px-3 py-1.5 text-xs font-semibold transition-colors ${
                   active
                     ? "bg-[#0B1F3A] text-white"
                     : "text-[#6B7280] hover:text-[#0B1F3A]"
@@ -219,7 +219,53 @@ export function AnalyticsView() {
         )}
 
         {items.length > 0 && (
-          <div className="overflow-x-auto">
+          <>
+            {/* Ranking móvil */}
+            <div className="md:hidden divide-y divide-[#F0EDE6]">
+              {items.map((row, i) => {
+                const title = titleByListingId.get(row.listing_id);
+                const unknown = title === undefined;
+                return (
+                  <div key={row.listing_id} className="px-4 py-3 flex gap-3">
+                    <span className="text-[#9CA3AF] font-mono text-xs shrink-0 pt-0.5">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      {unknown ? (
+                        <p className="text-[#9CA3AF] italic text-xs" title={row.listing_id}>
+                          Inmueble eliminado
+                        </p>
+                      ) : (
+                        <p className="text-[#0B1F3A] font-medium text-sm leading-snug break-words">{title}</p>
+                      )}
+                      <div className="mt-2 grid grid-cols-2 gap-2 text-xs">
+                        <div>
+                          <p className="text-[#9CA3AF] text-[10px] uppercase">Vistas</p>
+                          <p className="text-[#0B1F3A] font-semibold">{row.total_views}</p>
+                        </div>
+                        <div>
+                          <p className="text-[#9CA3AF] text-[10px] uppercase">Visitantes</p>
+                          <p className="text-[#1F2937] font-medium">{row.unique_visitors}</p>
+                        </div>
+                        <div>
+                          <p className="text-[#9CA3AF] text-[10px] uppercase">Media</p>
+                          <p className="text-[#0B1F3A] font-medium tabular-nums">{formatDuration(Math.round(row.avg_duration_ms))}</p>
+                        </div>
+                        <div>
+                          <p className="text-[#9CA3AF] text-[10px] uppercase">p50 / p95</p>
+                          <p className="text-[#0B1F3A] font-medium tabular-nums">
+                            {formatDuration(row.p50_duration_ms)} / {formatDuration(row.p95_duration_ms)}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Ranking desktop */}
+            <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-[#6B7280] text-[10px] uppercase tracking-wide">
@@ -278,7 +324,8 @@ export function AnalyticsView() {
                 })}
               </tbody>
             </table>
-          </div>
+            </div>
+          </>
         )}
       </div>
 

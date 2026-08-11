@@ -128,8 +128,8 @@ export function DashboardOverview() {
       <div className="mb-8">
         <p className="text-[#6B7280] text-xs mb-1 first-letter:uppercase">{todayLabel}</p>
         <h1
-          className="text-[#0B1F3A]"
-          style={{ fontFamily: "'Playfair Display', serif", fontSize: "1.75rem", fontWeight: 600 }}
+          className="text-[#0B1F3A] break-words"
+          style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(1.35rem, 5vw, 1.75rem)", fontWeight: 600 }}
         >
           {t('dashboard.greeting', { name: firstName ? `, ${firstName}` : "" })}
         </h1>
@@ -176,7 +176,7 @@ export function DashboardOverview() {
           </div>
           <div className="divide-y divide-[#F0EDE6]">
             {RECENT_LISTINGS.map((l) => (
-              <div key={l.title} className="flex items-center gap-4 px-5 py-3 hover:bg-[#F8F7F4] transition-colors">
+              <div key={l.title} className="flex items-center gap-3 sm:gap-4 px-4 sm:px-5 py-3 hover:bg-[#F8F7F4] transition-colors">
                 <img
                   src={l.img}
                   alt={l.title}
@@ -186,10 +186,10 @@ export function DashboardOverview() {
                 />
                 <div className="flex-1 min-w-0">
                   <p className="text-[#1F2937] text-sm font-medium truncate">{l.title}</p>
-                  <p className="text-[#C9A84C] text-xs font-semibold">{l.price}</p>
+                  <p className="text-[#C9A84C] text-xs font-semibold break-words">{l.price}</p>
                 </div>
-                <div className="flex flex-col items-end gap-1">
-                  <span className={`text-xs px-2 py-0.5 ${statusStyle(l.status)}`}>
+                <div className="flex flex-col items-end gap-1 shrink-0 max-w-[40%]">
+                  <span className={`text-[10px] sm:text-xs px-2 py-0.5 text-right ${statusStyle(l.status)}`}>
                     {l.status}
                   </span>
                   {l.views > 0 && (

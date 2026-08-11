@@ -150,14 +150,16 @@ export function ListingsTable({ onNewListing, onEditListing, onViewListing }: Li
           </h1>
           <p className="text-[#6B7280] text-sm">{rows.length} propiedades en total</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
+            type="button"
             onClick={() => void refresh()}
             className="flex items-center gap-1.5 border border-[#E8E4DB] text-[#6B7280] px-3 py-2 text-sm hover:border-[#0B1F3A] transition-colors"
           >
             <RefreshCw size={13} className={loading ? "animate-spin" : ""} /> Actualizar
           </button>
           <button
+            type="button"
             onClick={onNewListing}
             className="flex items-center gap-1.5 bg-[#0B1F3A] text-white px-4 py-2 text-sm font-semibold hover:bg-[#C9A84C] hover:text-[#0B1F3A] transition-colors"
           >
@@ -178,7 +180,7 @@ export function ListingsTable({ onNewListing, onEditListing, onViewListing }: Li
       )}
 
       {/* Filter Bar */}
-      <div className="bg-white border border-[#E8E4DB] p-4 mb-4 flex flex-col md:flex-row gap-3">
+      <div className="bg-white border border-[#E8E4DB] p-3 sm:p-4 mb-4 flex flex-col gap-3">
         <div className="relative flex-1">
           <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B7280]" />
           <input
@@ -190,13 +192,13 @@ export function ListingsTable({ onNewListing, onEditListing, onViewListing }: Li
           />
         </div>
 
-        <div className="flex gap-2">
-          <div className="flex items-center gap-1.5">
-            <Filter size={12} className="text-[#6B7280]" />
+        <div className="flex flex-col sm:flex-row gap-2">
+          <div className="flex items-center gap-1.5 flex-1 min-w-0">
+            <Filter size={12} className="text-[#6B7280] shrink-0" />
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="border border-[#E8E4DB] text-sm text-[#1F2937] px-3 py-2.5 focus:outline-none focus:border-[#0B1F3A] bg-white"
+              className="w-full min-w-0 border border-[#E8E4DB] text-sm text-[#1F2937] px-3 py-2.5 focus:outline-none focus:border-[#0B1F3A] bg-white"
             >
               <option>Todos</option>
               <option>Publicado</option>
@@ -207,7 +209,7 @@ export function ListingsTable({ onNewListing, onEditListing, onViewListing }: Li
           <select
             value={operationFilter}
             onChange={(e) => setOperationFilter(e.target.value)}
-            className="border border-[#E8E4DB] text-sm text-[#1F2937] px-3 py-2.5 focus:outline-none focus:border-[#0B1F3A] bg-white"
+            className="w-full sm:w-auto border border-[#E8E4DB] text-sm text-[#1F2937] px-3 py-2.5 focus:outline-none focus:border-[#0B1F3A] bg-white"
           >
             <option>Todos</option>
             <option>Venta</option>
@@ -220,9 +222,10 @@ export function ListingsTable({ onNewListing, onEditListing, onViewListing }: Li
 
       {/* Bulk actions */}
       {selected.size > 0 && (
-        <div className="bg-[#0B1F3A] text-white px-4 py-2.5 mb-0 flex items-center gap-4 text-sm">
+        <div className="bg-[#0B1F3A] text-white px-3 sm:px-4 py-2.5 mb-0 flex flex-wrap items-center gap-3 sm:gap-4 text-sm">
           <span className="text-[#C9A84C] font-semibold">{selected.size} seleccionadas</span>
           <button
+            type="button"
             onClick={() => void archiveSelected()}
             disabled={busy}
             className="text-white/70 hover:text-white text-xs flex items-center gap-1 disabled:opacity-40"
@@ -230,25 +233,114 @@ export function ListingsTable({ onNewListing, onEditListing, onViewListing }: Li
             <Archive size={12} /> Archivar
           </button>
           <button
+            type="button"
             onClick={deleteSelected}
             disabled={busy}
             className="text-red-400 hover:text-red-300 text-xs flex items-center gap-1 disabled:opacity-40"
           >
             <Trash2 size={12} /> Eliminar
           </button>
-          <button className="ml-auto text-white/40 hover:text-white text-xs" onClick={() => setSelected(new Set())}>
+          <button type="button" className="sm:ml-auto text-white/40 hover:text-white text-xs" onClick={() => setSelected(new Set())}>
             Cancelar
           </button>
         </div>
       )}
 
-      {/* Table */}
-      <div className="bg-white border border-[#E8E4DB] overflow-x-auto">
+      {/* ── MOBILE CARDS (< md) ── */}
+      <div className="md:hidden space-y-3">
+        {filtered.map((l) => (
+          <article
+            key={l.id}
+            className={`bg-white border border-[#E8E4DB] overflow-hidden ${selected.has(l.id) ? "ring-1 ring-[#0B1F3A]/30" : ""}`}
+          >
+            <div className="flex gap-3 p-3">
+              <button type="button" onClick={() => toggleSelect(l.id)} className="text-[#6B7280] shrink-0 self-start mt-1">
+                {selected.has(l.id)
+                  ? <CheckSquare size={16} className="text-[#0B1F3A]" />
+                  : <Square size={16} />}
+              </button>
+              <img src={l.img} alt={l.title} loading="lazy" decoding="async" className="w-20 h-16 object-cover shrink-0" />
+              <div className="min-w-0 flex-1">
+                <div className="flex items-start gap-1.5 mb-0.5">
+                  {l.featured && <Star size={11} className="text-[#C9A84C] shrink-0 mt-0.5" fill="currentColor" />}
+                  <p className="text-[#1F2937] font-medium text-sm leading-snug line-clamp-2">{l.title}</p>
+                </div>
+                <p className="text-[#6B7280] text-xs truncate">{l.location}</p>
+                <p className="text-[#0B1F3A] font-semibold text-sm mt-1 break-words">{l.price}</p>
+                <div className="flex flex-wrap gap-1.5 mt-2">
+                  <span className={`text-[10px] px-1.5 py-0.5 ${statusStyle(l.status)}`}>{l.status}</span>
+                  <span className={`text-[10px] px-1.5 py-0.5 ${l.operation === "Venta" ? "bg-[#0B1F3A]/10 text-[#0B1F3A]" : "bg-[#C9A84C]/15 text-[#7a5c1a]"}`}>
+                    {l.operation}
+                  </span>
+                  <span className="text-[10px] text-[#6B7280] px-1.5 py-0.5 bg-[#F8F7F4]">{l.area} m²</span>
+                </div>
+              </div>
+            </div>
+            <div className="border-t border-[#F0EDE6] px-3 py-2 flex items-center justify-end gap-1">
+              {onViewListing && (
+                <button
+                  type="button"
+                  className="p-2 hover:bg-[#F0EDE6] text-[#6B7280] hover:text-[#0B1F3A] transition-colors"
+                  title="Ver ficha"
+                  onClick={() => onViewListing(l.raw)}
+                >
+                  <Eye size={15} />
+                </button>
+              )}
+              <button
+                type="button"
+                className="p-2 hover:bg-[#F0EDE6] text-[#6B7280] hover:text-[#C9A84C] transition-colors"
+                title="Editar"
+                onClick={() => onEditListing(l.raw)}
+              >
+                <Edit size={15} />
+              </button>
+              <button
+                type="button"
+                className="p-2 hover:bg-[#F0EDE6] text-[#6B7280] transition-colors disabled:opacity-40"
+                title="Archivar"
+                disabled={busy}
+                onClick={() => void archiveListing(l)}
+              >
+                <Archive size={15} />
+              </button>
+              <button
+                type="button"
+                className="p-2 hover:bg-[#F0EDE6] text-[#6B7280] hover:text-red-500 transition-colors disabled:opacity-40"
+                title="Eliminar"
+                disabled={busy}
+                onClick={() => deleteListing(l)}
+              >
+                <Trash2 size={15} />
+              </button>
+            </div>
+          </article>
+        ))}
+
+        {loading && (
+          <div className="text-center py-12 text-[#6B7280] bg-white border border-[#E8E4DB]">
+            <Loader2 size={24} className="mx-auto mb-3 animate-spin opacity-60" />
+            <p className="text-sm">Cargando propiedades...</p>
+          </div>
+        )}
+
+        {!loading && filtered.length === 0 && (
+          <div className="text-center py-12 text-[#6B7280] bg-white border border-[#E8E4DB]">
+            <Search size={24} className="mx-auto mb-3 opacity-40" />
+            <p className="text-sm">No se encontraron propiedades</p>
+          </div>
+        )}
+
+        <p className="text-[#6B7280] text-xs px-1">{filtered.length} de {rows.length} propiedades</p>
+      </div>
+
+      {/* ── DESKTOP TABLE (md+) ── */}
+      <div className="hidden md:block bg-white border border-[#E8E4DB] overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-[#E8E4DB] bg-[#F8F7F4]">
               <th className="px-4 py-3 w-8">
-                <button onClick={toggleAll} className="text-[#6B7280]">
+                <button type="button" onClick={toggleAll} className="text-[#6B7280]">
                   {allSelected
                     ? <CheckSquare size={14} className="text-[#0B1F3A]" />
                     : <Square size={14} />}
@@ -287,7 +379,7 @@ export function ListingsTable({ onNewListing, onEditListing, onViewListing }: Li
                 className={`hover:bg-[#F8F7F4] transition-colors ${selected.has(l.id) ? "bg-[#F8F7F4]" : ""}`}
               >
                 <td className="px-4 py-3">
-                  <button onClick={() => toggleSelect(l.id)} className="text-[#6B7280]">
+                  <button type="button" onClick={() => toggleSelect(l.id)} className="text-[#6B7280]">
                     {selected.has(l.id)
                       ? <CheckSquare size={14} className="text-[#0B1F3A]" />
                       : <Square size={14} />}
@@ -322,6 +414,7 @@ export function ListingsTable({ onNewListing, onEditListing, onViewListing }: Li
                   <div className="flex items-center gap-0.5 relative">
                     {onViewListing && (
                       <button
+                        type="button"
                         className="p-1.5 hover:bg-[#F0EDE6] text-[#6B7280] hover:text-[#0B1F3A] transition-colors"
                         title="Ver ficha del inmueble"
                         onClick={() => onViewListing(l.raw)}
@@ -330,6 +423,7 @@ export function ListingsTable({ onNewListing, onEditListing, onViewListing }: Li
                       </button>
                     )}
                     <button
+                      type="button"
                       className="p-1.5 hover:bg-[#F0EDE6] text-[#6B7280] hover:text-[#C9A84C] transition-colors"
                       title="Editar"
                       onClick={() => onEditListing(l.raw)}
@@ -337,6 +431,7 @@ export function ListingsTable({ onNewListing, onEditListing, onViewListing }: Li
                       <Edit size={13} />
                     </button>
                     <button
+                      type="button"
                       className="p-1.5 hover:bg-[#F0EDE6] text-[#6B7280] hover:text-[#6B7280] transition-colors disabled:opacity-40"
                       title="Archivar"
                       disabled={busy}
@@ -345,6 +440,7 @@ export function ListingsTable({ onNewListing, onEditListing, onViewListing }: Li
                       <Archive size={13} />
                     </button>
                     <button
+                      type="button"
                       className="p-1.5 hover:bg-[#F0EDE6] text-[#6B7280] hover:text-red-500 transition-colors disabled:opacity-40"
                       title="Eliminar"
                       disabled={busy}
@@ -378,7 +474,6 @@ export function ListingsTable({ onNewListing, onEditListing, onViewListing }: Li
           </div>
         )}
 
-        {/* Footer */}
         <div className="border-t border-[#E8E4DB] px-4 py-3 flex items-center justify-between">
           <p className="text-[#6B7280] text-xs">{filtered.length} de {rows.length} propiedades</p>
         </div>

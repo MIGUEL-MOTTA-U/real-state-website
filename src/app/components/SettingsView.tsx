@@ -448,14 +448,15 @@ export function SettingsView() {
             </div>
           </Section>
 
-          <div className="flex items-center gap-3 sticky bottom-0 bg-[#F8F7F4]/90 backdrop-blur py-3 -mx-6 px-6 border-t border-[#E8E4DB]">
+          <div className="flex items-center gap-3 sticky bottom-0 bg-[#F8F7F4]/90 backdrop-blur py-3 -mx-4 px-4 sm:-mx-6 sm:px-6 border-t border-[#E8E4DB]">
             <p className="text-[#6B7280] text-xs hidden md:block">
               <Shield size={11} className="inline mr-1" /> Los cambios afectan el sitio público en producción tras recargar.
             </p>
             <button
+              type="button"
               onClick={() => void handleSave()}
               disabled={saving}
-              className="ml-auto flex items-center gap-2 bg-[#0B1F3A] text-white px-5 py-2.5 text-sm font-semibold hover:bg-[#C9A84C] hover:text-[#0B1F3A] transition-colors disabled:opacity-50"
+              className="w-full sm:w-auto sm:ml-auto flex items-center justify-center gap-2 bg-[#0B1F3A] text-white px-5 py-2.5 text-sm font-semibold hover:bg-[#C9A84C] hover:text-[#0B1F3A] transition-colors disabled:opacity-50"
             >
               {saving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
               {saving ? "Guardando..." : "Guardar cambios"}
