@@ -1149,19 +1149,21 @@ export function ListingFormView({ listing, onBack, onSaved }: ListingFormViewPro
             </span>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {!isValid && (
-            <span className="text-red-500 text-xs font-medium">
+            <span className="text-red-500 text-xs font-medium w-full sm:w-auto">
               {errorCount} {errorCount === 1 ? "error por corregir" : "errores por corregir"}
             </span>
           )}
           <button
+            type="button"
             onClick={() => setPreviewMode(true)}
             className="flex items-center gap-1.5 border border-[#E8E4DB] text-[#6B7280] px-3 py-2 text-sm hover:border-[#0B1F3A] hover:text-[#0B1F3A] transition-colors"
           >
             <Eye size={13} /> Vista previa
           </button>
           <button
+            type="button"
             onClick={() => void save("draft")}
             disabled={saving || !form.title.trim()}
             className="border border-[#E8E4DB] text-[#6B7280] px-3 py-2 text-sm hover:border-[#0B1F3A] transition-colors disabled:opacity-50"
@@ -1169,6 +1171,7 @@ export function ListingFormView({ listing, onBack, onSaved }: ListingFormViewPro
             {saving ? "Guardando..." : "Guardar borrador"}
           </button>
           <button
+            type="button"
             disabled={!isValid || saving}
             onClick={() => void save("published")}
             className={`flex items-center gap-1.5 px-4 py-2 text-sm font-semibold transition-colors ${
@@ -1191,7 +1194,7 @@ export function ListingFormView({ listing, onBack, onSaved }: ListingFormViewPro
       )}
 
       {/* Sticky tab bar */}
-      <div className="sticky top-0 z-30 bg-[#F8F7F4] border-b border-[#E8E4DB] mb-6 -mx-6 px-6">
+      <div className="sticky top-0 z-30 bg-[#F8F7F4] border-b border-[#E8E4DB] mb-6 -mx-4 px-4 sm:-mx-6 sm:px-6">
         <div className="flex overflow-x-auto gap-0 scrollbar-hide">
           {TABS.map((tab) => (
             <button

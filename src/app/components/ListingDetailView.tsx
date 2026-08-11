@@ -182,7 +182,7 @@ export function ListingDetailView({ listing, onBack, backLabel = "Volver al list
               <div className="absolute bottom-3 right-3 bg-black/60 text-white text-xs px-2 py-1 flex items-center gap-1">
                 <Eye size={11} /> {activeIndex + 1} / {safePhotos.length}
               </div>
-              <div className="absolute top-3 right-3 bg-black/60 text-white text-[10px] px-2 py-1 flex items-center gap-1">
+              <div className="absolute top-3 right-3 hidden sm:flex bg-black/60 text-white text-[10px] px-2 py-1 items-center gap-1">
                 <Maximize2 size={11} /> Click para ampliar
               </div>
             </div>
@@ -210,8 +210,8 @@ export function ListingDetailView({ listing, onBack, backLabel = "Volver al list
           <section className="bg-white border border-[#E8E4DB] p-5">
             <p className="text-[#0B1F3A] text-xs font-semibold uppercase tracking-wide mb-3">Descripción</p>
             <h1
-              className="text-[#0B1F3A] leading-tight mb-3"
-              style={{ fontFamily: "'Playfair Display', serif", fontSize: "1.6rem", fontWeight: 600 }}
+              className="text-[#0B1F3A] leading-tight mb-3 break-words"
+              style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(1.25rem, 4vw, 1.6rem)", fontWeight: 600 }}
             >
               {listing.title || "Inmueble sin título"}
             </h1>
@@ -306,8 +306,8 @@ export function ListingDetailView({ listing, onBack, backLabel = "Volver al list
                   <div key={price.label} className={index > 0 ? "pt-2.5 border-t border-white/15" : undefined}>
                     <p className="text-[#C9A84C] text-[10px] font-semibold uppercase tracking-[0.15em]">{price.label}</p>
                     <p
-                      className="text-white leading-tight"
-                      style={{ fontFamily: "'Playfair Display', serif", fontSize: index === 0 ? "1.75rem" : "1.5rem", fontWeight: 600 }}
+                      className="text-white leading-tight break-words"
+                      style={{ fontFamily: "'Playfair Display', serif", fontSize: index === 0 ? "clamp(1.35rem, 5vw, 1.75rem)" : "clamp(1.2rem, 4vw, 1.5rem)", fontWeight: 600 }}
                     >
                       {price.value}
                       {price.suffix && <span className="text-xs text-white/60 font-normal ml-1">{price.suffix}</span>}
@@ -319,8 +319,8 @@ export function ListingDetailView({ listing, onBack, backLabel = "Volver al list
               <div>
                 <p className="text-[#C9A84C] text-[10px] font-semibold uppercase tracking-[0.15em] mb-1">Precio</p>
                 <p
-                  className="text-white leading-none mb-3"
-                  style={{ fontFamily: "'Playfair Display', serif", fontSize: "2rem", fontWeight: 600 }}
+                  className="text-white leading-none mb-3 break-words"
+                  style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(1.5rem, 6vw, 2rem)", fontWeight: 600 }}
                 >
                   {displayPrice(listing)}
                 </p>
@@ -415,8 +415,8 @@ export function ListingDetailView({ listing, onBack, backLabel = "Volver al list
           role="dialog"
           aria-label="Galería en pantalla completa"
         >
-          <div className="flex items-center justify-between p-4 text-white">
-            <p className="text-sm">
+          <div className="flex items-center justify-between p-4 text-white gap-3">
+            <p className="text-sm min-w-0 truncate">
               {activeIndex + 1} / {safePhotos.length}
               {listing.title ? <span className="text-white/40 ml-2">· {listing.title}</span> : null}
             </p>

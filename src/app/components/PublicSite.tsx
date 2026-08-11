@@ -240,16 +240,16 @@ export function PublicSite({ onNavigateToDashboard, onViewListing }: PublicSiteP
           scrolled ? "bg-[#0B1F3A]/95 backdrop-blur-sm shadow-lg" : "bg-transparent"
         }`}
       >
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 bg-[#C9A84C] flex items-center justify-center">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-8 h-8 bg-[#C9A84C] flex items-center justify-center shrink-0">
               <span className="text-[#0B1F3A] font-black text-xs tracking-tighter">C21</span>
             </div>
-            <div>
-              <span className="text-white font-semibold text-sm tracking-wide" style={{ fontFamily: "'Playfair Display', serif" }}>
+            <div className="min-w-0">
+              <span className="text-white font-semibold text-sm tracking-wide block truncate" style={{ fontFamily: "'Playfair Display', serif" }}>
                 {agentName || agentOffice}
               </span>
-              <span className="text-[#C9A84C] text-xs block leading-none">{agentName ? agentOffice : ""}</span>
+              <span className="text-[#C9A84C] text-xs block leading-none truncate">{agentName ? agentOffice : ""}</span>
             </div>
           </div>
 
@@ -275,7 +275,9 @@ export function PublicSite({ onNavigateToDashboard, onViewListing }: PublicSiteP
           </nav>
 
           <button
-            className="md:hidden text-white"
+            type="button"
+            className="md:hidden text-white shrink-0 p-1"
+            aria-label={mobileMenuOpen ? "Cerrar menú" : "Abrir menú"}
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           >
             {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
@@ -307,7 +309,10 @@ export function PublicSite({ onNavigateToDashboard, onViewListing }: PublicSiteP
       </header>
 
       {/* ── HERO ────────────────────────────────────────── */}
-      <section id="hero" className="relative h-screen overflow-hidden">
+      {/* min-h + altura dinámica: evita que CTAs y chevron choquen en
+          viewports cortos (iPhone SE / landscape). pt-20 deja aire bajo
+          el header fijo. */}
+      <section id="hero" className="relative min-h-[100svh] h-[100svh] overflow-hidden">
         <video
           className="absolute inset-0 w-full h-full object-cover"
           autoPlay
@@ -329,35 +334,35 @@ export function PublicSite({ onNavigateToDashboard, onViewListing }: PublicSiteP
           }}
         />
 
-        <div className="relative h-full flex flex-col justify-center max-w-7xl mx-auto px-6">
+        <div className="relative h-full flex flex-col justify-center max-w-7xl mx-auto px-4 sm:px-6 pt-20 pb-16">
           <div className="max-w-2xl">
-            <p className="text-[#C9A84C] text-sm font-semibold tracking-[0.2em] uppercase mb-4">
+            <p className="text-[#C9A84C] text-xs sm:text-sm font-semibold tracking-[0.2em] uppercase mb-3 sm:mb-4">
               {t('public.hero.premium')}
             </p>
             <h1
-              className="text-white mb-4 leading-tight"
+              className="text-white mb-3 sm:mb-4 leading-tight"
               style={{
                 fontFamily: "'Playfair Display', serif",
-                fontSize: "clamp(2.8rem, 6vw, 5rem)",
+                fontSize: "clamp(2.25rem, 8vw, 5rem)",
                 fontWeight: 600,
               }}
             >
               {agentName || agentOffice}
             </h1>
-            <p className="text-white/70 text-lg mb-2">
+            <p className="text-white/70 text-base sm:text-lg mb-2">
               {agentHeadline}
             </p>
-            <p className="text-white/50 text-sm mb-10 max-w-lg">
+            <p className="text-white/50 text-sm mb-6 sm:mb-10 max-w-lg line-clamp-4 sm:line-clamp-none">
               {profile.presentation || t('public.hero.description')}
             </p>
 
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-wrap gap-2 sm:gap-3">
               {waLink && (
                 <a
                   href={waLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2 bg-[#25D366] text-white px-5 py-3 text-sm font-semibold hover:bg-[#1da855] transition-colors"
+                  className="flex items-center gap-2 bg-[#25D366] text-white px-4 sm:px-5 py-2.5 sm:py-3 text-sm font-semibold hover:bg-[#1da855] transition-colors"
                 >
                   <MessageCircle size={16} />
                   {t('public.hero.whatsapp')}
@@ -366,15 +371,16 @@ export function PublicSite({ onNavigateToDashboard, onViewListing }: PublicSiteP
               {telLink && (
                 <a
                   href={telLink}
-                  className="flex items-center gap-2 bg-[#C9A84C] text-[#0B1F3A] px-5 py-3 text-sm font-semibold hover:bg-[#e8c97a] transition-colors"
+                  className="flex items-center gap-2 bg-[#C9A84C] text-[#0B1F3A] px-4 sm:px-5 py-2.5 sm:py-3 text-sm font-semibold hover:bg-[#e8c97a] transition-colors"
                 >
                   <Phone size={16} />
                   {t('public.hero.call')}
                 </a>
               )}
               <button
+                type="button"
                 onClick={() => scrollTo("contact")}
-                className="flex items-center gap-2 border border-white/40 text-white px-5 py-3 text-sm font-semibold hover:border-[#C9A84C] hover:text-[#C9A84C] transition-colors"
+                className="flex items-center gap-2 border border-white/40 text-white px-4 sm:px-5 py-2.5 sm:py-3 text-sm font-semibold hover:border-[#C9A84C] hover:text-[#C9A84C] transition-colors"
               >
                 <Mail size={16} />
                 {t('public.hero.contact')}
@@ -382,7 +388,7 @@ export function PublicSite({ onNavigateToDashboard, onViewListing }: PublicSiteP
             </div>
           </div>
 
-          <div className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-white/40">
+          <div className="absolute bottom-8 sm:bottom-10 left-1/2 -translate-x-1/2 hidden sm:flex flex-col items-center gap-2 text-white/40">
             <span className="text-xs tracking-widest uppercase">{t('public.hero.explore')}</span>
             <ChevronDown size={16} className="animate-bounce" />
           </div>
@@ -396,9 +402,9 @@ export function PublicSite({ onNavigateToDashboard, onViewListing }: PublicSiteP
       {/* ── STATS BAR ───────────────────────────────────── */}
       {STATS.length > 0 && (
         <section className="bg-[#0B1F3A] py-6">
-          <div className="max-w-7xl mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-6 divide-x divide-white/10">
-            {STATS.map(({ n, label }) => (
-              <div key={label} className="pl-6 first:pl-0">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
+            {STATS.map(({ n, label }, i) => (
+              <div key={label} className={i === 0 ? undefined : "md:border-l md:border-white/10 md:pl-6"}>
                 <p
                   className="text-[#C9A84C] mb-0.5"
                   style={{ fontFamily: "'Playfair Display', serif", fontSize: "1.75rem", fontWeight: 600 }}
@@ -413,8 +419,8 @@ export function PublicSite({ onNavigateToDashboard, onViewListing }: PublicSiteP
       )}
 
       {/* ── ABOUT ───────────────────────────────────────── */}
-      <section id="about" className="py-24 max-w-7xl mx-auto px-6">
-        <div className="grid md:grid-cols-2 gap-16 items-center">
+      <section id="about" className="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="grid md:grid-cols-2 gap-10 md:gap-16 items-center">
           <div className="relative">
             <div className="absolute -top-4 -left-4 w-full h-full border border-[#C9A84C]/30" />
             {profile.avatarUrl ? (
@@ -423,16 +429,25 @@ export function PublicSite({ onNavigateToDashboard, onViewListing }: PublicSiteP
                 alt={`${agentName}, Agente ${agentOffice}`}
                 loading="lazy"
                 decoding="async"
-                className="relative w-full object-cover"
+                // `object-cover` + `object-center` recorta cualquier ratio
+                // (1:1, 4:3, 16:9, 9:16) sin deformar ni dejar bandas.
+                // `bg-[#E8E4DB]` rellena mientras carga o si la URL
+                // rompe, evitando un hueco blanco. `onError` cae al
+                // avatar de iniciales para que la sección no quede
+                // con imagen rota.
+                className="relative w-full object-cover object-center bg-[#E8E4DB]"
                 style={{ aspectRatio: "3/4" }}
+                onError={(e) => {
+                  e.currentTarget.style.display = "none";
+                  e.currentTarget.nextElementSibling?.classList.remove("hidden");
+                }}
               />
-            ) : (
-              <AgentAvatar
-                name={agentName}
-                className="relative w-full aspect-[3/4]"
-                textClass="text-7xl"
-              />
-            )}
+            ) : null}
+            <AgentAvatar
+              name={agentName}
+              className={`relative w-full aspect-[3/4] object-cover ${profile.avatarUrl ? "hidden" : ""}`}
+              textClass="text-7xl"
+            />
             {profile.awardText && (
               <div
                 className="absolute bottom-0 left-0 right-0 p-6"
@@ -481,22 +496,24 @@ export function PublicSite({ onNavigateToDashboard, onViewListing }: PublicSiteP
               ))}
             </div>
 
-            <div className="flex items-center gap-3 p-4 bg-[#F0EDE6] border-l-2 border-[#C9A84C]">
-              <AgentAvatar
-                src={profile.avatarUrl}
-                name={agentName}
-                className="w-12 h-12 rounded-full shrink-0"
-              />
-              <div>
-                <p className="text-[#0B1F3A] text-sm font-semibold">{agentName || agentOffice}</p>
-                <p className="text-[#6B7280] text-xs">{agentHeadline}</p>
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3 p-4 bg-[#F0EDE6] border-l-2 border-[#C9A84C]">
+              <div className="flex items-center gap-3 min-w-0 flex-1">
+                <AgentAvatar
+                  src={profile.avatarUrl}
+                  name={agentName}
+                  className="w-12 h-12 rounded-full shrink-0"
+                />
+                <div className="min-w-0">
+                  <p className="text-[#0B1F3A] text-sm font-semibold truncate">{agentName || agentOffice}</p>
+                  <p className="text-[#6B7280] text-xs truncate">{agentHeadline}</p>
+                </div>
               </div>
               {waLink && (
                 <a
                   href={waLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="ml-auto bg-[#0B1F3A] text-[#F8F7F4] text-xs px-4 py-2 hover:bg-[#C9A84C] hover:text-[#0B1F3A] transition-colors"
+                  className="shrink-0 self-stretch sm:self-auto text-center bg-[#0B1F3A] text-[#F8F7F4] text-xs px-4 py-2 hover:bg-[#C9A84C] hover:text-[#0B1F3A] transition-colors"
                 >
                   {t('public.about.write')}
                 </a>
@@ -507,8 +524,8 @@ export function PublicSite({ onNavigateToDashboard, onViewListing }: PublicSiteP
       </section>
 
       {/* ── FEATURED LISTINGS ───────────────────────────── */}
-      <section id="listings" className="py-24 bg-[#F0EDE6]">
-        <div className="max-w-7xl mx-auto px-6">
+      <section id="listings" className="py-16 sm:py-24 bg-[#F0EDE6]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
             <div>
               <p className="text-[#C9A84C] text-xs font-semibold tracking-[0.2em] uppercase mb-3">
@@ -569,12 +586,13 @@ export function PublicSite({ onNavigateToDashboard, onViewListing }: PublicSiteP
                     {p.price}
                   </p>
 
-                  <div className="flex items-center gap-4 pt-3 border-t border-[#E8E4DB] text-[#6B7280] text-xs">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-3 border-t border-[#E8E4DB] text-[#6B7280] text-xs">
                     <span>{p.area} m²</span>
                     <span>{p.beds} {t('public.listings.beds')}</span>
                     <span>{p.baths} {t('public.listings.baths')}</span>
                     <button
-                      className="ml-auto text-[#0B1F3A] font-medium hover:text-[#C9A84C] transition-colors text-xs"
+                      type="button"
+                      className="sm:ml-auto text-[#0B1F3A] font-medium hover:text-[#C9A84C] transition-colors text-xs"
                       onClick={(e) => {
                         e.stopPropagation();
                         const raw = rawById.get(String(p.id));
@@ -592,7 +610,7 @@ export function PublicSite({ onNavigateToDashboard, onViewListing }: PublicSiteP
       </section>
 
       {/* ── SERVICES ────────────────────────────────────── */}
-      <section id="services" className="py-24 max-w-7xl mx-auto px-6">
+      <section id="services" className="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6">
         <div className="text-center mb-14">
           <p className="text-[#C9A84C] text-xs font-semibold tracking-[0.2em] uppercase mb-3">
             Servicios
@@ -631,8 +649,8 @@ export function PublicSite({ onNavigateToDashboard, onViewListing }: PublicSiteP
       </section>
 
       {/* ── CONTACT ─────────────────────────────────────── */}
-      <section id="contact" className="bg-[#0B1F3A] py-24">
-        <div className="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-16 items-start">
+      <section id="contact" className="bg-[#0B1F3A] py-16 sm:py-24">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 grid md:grid-cols-2 gap-10 md:gap-16 items-start">
           <div>
             <p className="text-[#C9A84C] text-xs font-semibold tracking-[0.2em] uppercase mb-4">
               {t('public.contact.title')}
@@ -666,7 +684,7 @@ export function PublicSite({ onNavigateToDashboard, onViewListing }: PublicSiteP
             </div>
           </div>
 
-          <div className="bg-white/5 border border-white/10 p-8">
+          <div className="bg-white/5 border border-white/10 p-5 sm:p-8">
             {formSent ? (
               <div className="text-center py-12">
                 <div className="w-12 h-12 bg-[#C9A84C]/20 flex items-center justify-center mx-auto mb-4">
@@ -726,7 +744,7 @@ export function PublicSite({ onNavigateToDashboard, onViewListing }: PublicSiteP
 
       {/* ── FOOTER ──────────────────────────────────────── */}
       <footer className="bg-[#071526] py-12 border-t border-white/5">
-        <div className="max-w-7xl mx-auto px-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="grid md:grid-cols-3 gap-10 mb-10">
             <div>
               <div className="flex items-center gap-3 mb-4">

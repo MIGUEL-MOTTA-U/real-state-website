@@ -168,18 +168,20 @@ export function DashboardShell({ onLogout }: DashboardShellProps) {
       {/* ── MAIN ─────────────────────────────────────────── */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         {/* Top bar */}
-        <header className="bg-white border-b border-[#E8E4DB] px-6 h-14 flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-3">
+        <header className="bg-white border-b border-[#E8E4DB] px-4 sm:px-6 h-14 flex items-center justify-between shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
             <button
-              className="md:hidden text-[#6B7280]"
+              type="button"
+              className="md:hidden text-[#6B7280] shrink-0 p-1"
+              aria-label="Abrir menú"
               onClick={() => setSidebarOpen(true)}
             >
               <Menu size={18} />
             </button>
-            <div className="flex items-center gap-1.5 text-[#6B7280] text-xs">
-              <span>Panel</span>
-              <ChevronRight size={11} />
-              <span className="text-[#1F2937] font-medium">{pageTitle[view]}</span>
+            <div className="flex items-center gap-1.5 text-[#6B7280] text-xs min-w-0">
+              <span className="shrink-0">Panel</span>
+              <ChevronRight size={11} className="shrink-0" />
+              <span className="text-[#1F2937] font-medium truncate">{pageTitle[view]}</span>
             </div>
           </div>
 
@@ -210,7 +212,7 @@ export function DashboardShell({ onLogout }: DashboardShellProps) {
         </header>
 
         {/* Content area */}
-        <main className="flex-1 overflow-y-auto p-6">
+        <main className="flex-1 overflow-y-auto p-4 sm:p-6">
           {view === "overview" && <DashboardOverview />}
           {view === "listings" && (
             <ListingsTable
