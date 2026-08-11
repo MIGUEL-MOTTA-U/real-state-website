@@ -73,7 +73,7 @@ export default function App() {
   };
 
   return (
-    <div className="size-full">
+    <div className="size-full overflow-x-clip">
       {view === "auth-transition" && <ViewLoader />}
       {view === "public" && (
         <PublicSite
@@ -89,8 +89,8 @@ export default function App() {
           {/* Contenedor con padding propio: la ficha pública no vive
               dentro de DashboardShell (que ya aporta p-6). Sin esto
               el contenido pega a los bordes en móvil. */}
-          <div className="min-h-screen bg-[#F8F7F4] px-4 py-5 sm:px-6 sm:py-8">
-            <div className="max-w-7xl mx-auto">
+          <div className="min-h-screen bg-[#F8F7F4] px-3 py-5 sm:px-6 sm:py-8 overflow-x-clip">
+            <div className="max-w-7xl mx-auto min-w-0">
               <ListingDetailView
                 listing={selectedListing}
                 backLabel="Volver al sitio"

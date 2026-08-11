@@ -232,7 +232,7 @@ export function PublicSite({ onNavigateToDashboard, onViewListing }: PublicSiteP
   }
 
   return (
-    <div className="min-h-screen bg-[#F8F7F4]" style={{ fontFamily: "'Inter', sans-serif" }}>
+    <div className="min-h-screen bg-[#F8F7F4] overflow-x-clip" style={{ fontFamily: "'Inter', sans-serif" }}>
 
       {/* ── NAV ─────────────────────────────────────────── */}
       <header
@@ -240,8 +240,8 @@ export function PublicSite({ onNavigateToDashboard, onViewListing }: PublicSiteP
           scrolled ? "bg-[#0B1F3A]/95 backdrop-blur-sm shadow-lg" : "bg-transparent"
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <div className="w-8 h-8 bg-[#C9A84C] flex items-center justify-center shrink-0">
               <span className="text-[#0B1F3A] font-black text-xs tracking-tighter">C21</span>
             </div>
@@ -285,7 +285,7 @@ export function PublicSite({ onNavigateToDashboard, onViewListing }: PublicSiteP
         </div>
 
         {mobileMenuOpen && (
-          <div className="md:hidden bg-[#0B1F3A] border-t border-white/10 px-6 py-4 flex flex-col gap-4">
+          <div className="md:hidden bg-[#0B1F3A] border-t border-white/10 px-3 sm:px-6 py-4 flex flex-col gap-4">
             {["inicio", "nosotros", "propiedades", "servicios", "contacto"].map((key, i) => {
               const ids = ["hero", "about", "listings", "services", "contact"];
               return (
@@ -334,55 +334,55 @@ export function PublicSite({ onNavigateToDashboard, onViewListing }: PublicSiteP
           }}
         />
 
-        <div className="relative h-full flex flex-col justify-center max-w-7xl mx-auto px-4 sm:px-6 pt-20 pb-16">
-          <div className="max-w-2xl">
-            <p className="text-[#C9A84C] text-xs sm:text-sm font-semibold tracking-[0.2em] uppercase mb-3 sm:mb-4">
+        <div className="relative h-full flex flex-col justify-center max-w-7xl mx-auto px-3 sm:px-6 pt-20 pb-16 min-w-0">
+          <div className="max-w-2xl min-w-0 w-full">
+            <p className="text-[#C9A84C] text-[10px] sm:text-sm font-semibold tracking-[0.12em] sm:tracking-[0.2em] uppercase mb-3 sm:mb-4">
               {t('public.hero.premium')}
             </p>
             <h1
-              className="text-white mb-3 sm:mb-4 leading-tight"
+              className="text-white mb-3 sm:mb-4 leading-tight break-words"
               style={{
                 fontFamily: "'Playfair Display', serif",
-                fontSize: "clamp(2.25rem, 8vw, 5rem)",
+                fontSize: "clamp(1.85rem, 9vw, 5rem)",
                 fontWeight: 600,
               }}
             >
               {agentName || agentOffice}
             </h1>
-            <p className="text-white/70 text-base sm:text-lg mb-2">
+            <p className="text-white/70 text-sm sm:text-lg mb-2 break-words">
               {agentHeadline}
             </p>
-            <p className="text-white/50 text-sm mb-6 sm:mb-10 max-w-lg line-clamp-4 sm:line-clamp-none">
+            <p className="text-white/50 text-sm mb-6 sm:mb-10 max-w-lg line-clamp-4 sm:line-clamp-none break-words">
               {profile.presentation || t('public.hero.description')}
             </p>
 
-            <div className="flex flex-wrap gap-2 sm:gap-3">
+            <div className="flex flex-col min-[380px]:flex-row min-[380px]:flex-wrap gap-2 sm:gap-3">
               {waLink && (
                 <a
                   href={waLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2 bg-[#25D366] text-white px-4 sm:px-5 py-2.5 sm:py-3 text-sm font-semibold hover:bg-[#1da855] transition-colors"
+                  className="flex items-center justify-center gap-2 bg-[#25D366] text-white px-4 sm:px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold hover:bg-[#1da855] transition-colors"
                 >
-                  <MessageCircle size={16} />
+                  <MessageCircle size={16} className="shrink-0" />
                   {t('public.hero.whatsapp')}
                 </a>
               )}
               {telLink && (
                 <a
                   href={telLink}
-                  className="flex items-center gap-2 bg-[#C9A84C] text-[#0B1F3A] px-4 sm:px-5 py-2.5 sm:py-3 text-sm font-semibold hover:bg-[#e8c97a] transition-colors"
+                  className="flex items-center justify-center gap-2 bg-[#C9A84C] text-[#0B1F3A] px-4 sm:px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold hover:bg-[#e8c97a] transition-colors"
                 >
-                  <Phone size={16} />
+                  <Phone size={16} className="shrink-0" />
                   {t('public.hero.call')}
                 </a>
               )}
               <button
                 type="button"
                 onClick={() => scrollTo("contact")}
-                className="flex items-center gap-2 border border-white/40 text-white px-4 sm:px-5 py-2.5 sm:py-3 text-sm font-semibold hover:border-[#C9A84C] hover:text-[#C9A84C] transition-colors"
+                className="flex items-center justify-center gap-2 border border-white/40 text-white px-4 sm:px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold hover:border-[#C9A84C] hover:text-[#C9A84C] transition-colors"
               >
-                <Mail size={16} />
+                <Mail size={16} className="shrink-0" />
                 {t('public.hero.contact')}
               </button>
             </div>
@@ -402,16 +402,16 @@ export function PublicSite({ onNavigateToDashboard, onViewListing }: PublicSiteP
       {/* ── STATS BAR ───────────────────────────────────── */}
       {STATS.length > 0 && (
         <section className="bg-[#0B1F3A] py-6">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
+          <div className="max-w-7xl mx-auto px-3 sm:px-6 grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
             {STATS.map(({ n, label }, i) => (
-              <div key={label} className={i === 0 ? undefined : "md:border-l md:border-white/10 md:pl-6"}>
+              <div key={label} className={`min-w-0 ${i === 0 ? "" : "md:border-l md:border-white/10 md:pl-6"}`}>
                 <p
-                  className="text-[#C9A84C] mb-0.5"
-                  style={{ fontFamily: "'Playfair Display', serif", fontSize: "1.75rem", fontWeight: 600 }}
+                  className="text-[#C9A84C] mb-0.5 break-words"
+                  style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(1.25rem, 5vw, 1.75rem)", fontWeight: 600 }}
                 >
                   {n}
                 </p>
-                <p className="text-white/50 text-xs">{label}</p>
+                <p className="text-white/50 text-[11px] sm:text-xs break-words leading-snug">{label}</p>
               </div>
             ))}
           </div>
@@ -419,10 +419,11 @@ export function PublicSite({ onNavigateToDashboard, onViewListing }: PublicSiteP
       )}
 
       {/* ── ABOUT ───────────────────────────────────────── */}
-      <section id="about" className="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6">
+      <section id="about" className="py-16 sm:py-24 max-w-7xl mx-auto px-3 sm:px-6">
         <div className="grid md:grid-cols-2 gap-10 md:gap-16 items-center">
-          <div className="relative">
-            <div className="absolute -top-4 -left-4 w-full h-full border border-[#C9A84C]/30" />
+          {/* Padding interno (no -left/-top negativos): evita overflow a 320px. */}
+          <div className="relative pl-3 pt-3 sm:pl-4 sm:pt-4">
+            <div className="absolute inset-0 border border-[#C9A84C]/30 pointer-events-none" />
             {profile.avatarUrl ? (
               <img
                 src={profile.avatarUrl}
@@ -446,52 +447,52 @@ export function PublicSite({ onNavigateToDashboard, onViewListing }: PublicSiteP
             <AgentAvatar
               name={agentName}
               className={`relative w-full aspect-[3/4] object-cover ${profile.avatarUrl ? "hidden" : ""}`}
-              textClass="text-7xl"
+              textClass="text-5xl sm:text-7xl"
             />
             {profile.awardText && (
               <div
-                className="absolute bottom-0 left-0 right-0 p-6"
+                className="absolute bottom-0 left-0 right-0 p-3 sm:p-6"
                 style={{ background: "linear-gradient(to top, rgba(11,31,58,0.95), transparent)" }}
               >
-                <div className="flex items-center gap-2">
-                  <Award size={16} className="text-[#C9A84C]" />
-                  <span className="text-white/90 text-sm">{profile.awardText}</span>
+                <div className="flex items-start gap-2 min-w-0">
+                  <Award size={16} className="text-[#C9A84C] shrink-0 mt-0.5" />
+                  <span className="text-white/90 text-xs sm:text-sm break-words">{profile.awardText}</span>
                 </div>
               </div>
             )}
           </div>
 
-          <div>
-            <p className="text-[#C9A84C] text-xs font-semibold tracking-[0.2em] uppercase mb-4">
+          <div className="min-w-0">
+            <p className="text-[#C9A84C] text-[10px] sm:text-xs font-semibold tracking-[0.12em] sm:tracking-[0.2em] uppercase mb-4">
               {t('public.about.title')}
             </p>
             <h2
-              className="text-[#0B1F3A] mb-6 leading-tight"
+              className="text-[#0B1F3A] mb-6 leading-tight break-words"
               style={{
                 fontFamily: "'Playfair Display', serif",
-                fontSize: "clamp(2rem, 3.5vw, 2.75rem)",
+                fontSize: "clamp(1.5rem, 6vw, 2.75rem)",
                 fontWeight: 600,
               }}
             >
               {t('public.about.heroTitle')}
             </h2>
-            <p className="text-[#6B7280] mb-4 leading-relaxed">
+            <p className="text-[#6B7280] mb-4 leading-relaxed break-words">
               {profile.bio || t('public.about.desc1')}
             </p>
-            <p className="text-[#6B7280] mb-8 leading-relaxed">
+            <p className="text-[#6B7280] mb-8 leading-relaxed break-words">
               {profile.aboutExtra || t('public.about.desc2')}
             </p>
 
-            <div className="grid grid-cols-2 gap-4 mb-8">
+            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-3 sm:gap-4 mb-8">
               {[
                 { icon: Star, text: t('public.about.gold') },
                 { icon: Award, text: t('public.about.certified') },
                 { icon: Building2, text: t('public.about.luxury') },
                 { icon: Shield, text: t('public.about.legal') },
               ].map(({ icon: Icon, text }) => (
-                <div key={text} className="flex items-center gap-2">
-                  <Icon size={14} className="text-[#C9A84C] shrink-0" />
-                  <span className="text-[#1F2937] text-sm">{text}</span>
+                <div key={text} className="flex items-start gap-2 min-w-0">
+                  <Icon size={14} className="text-[#C9A84C] shrink-0 mt-0.5" />
+                  <span className="text-[#1F2937] text-sm break-words">{text}</span>
                 </div>
               ))}
             </div>
@@ -525,7 +526,7 @@ export function PublicSite({ onNavigateToDashboard, onViewListing }: PublicSiteP
 
       {/* ── FEATURED LISTINGS ───────────────────────────── */}
       <section id="listings" className="py-16 sm:py-24 bg-[#F0EDE6]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
             <div>
               <p className="text-[#C9A84C] text-xs font-semibold tracking-[0.2em] uppercase mb-3">
@@ -565,24 +566,24 @@ export function PublicSite({ onNavigateToDashboard, onViewListing }: PublicSiteP
                     decoding="async"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
-                  <div className="absolute top-3 left-3 flex gap-1.5">
+                  <div className="absolute top-3 left-3 flex flex-wrap gap-1.5 max-w-[calc(100%-1.5rem)]">
                     {p.status.map((s) => (
                       <StatusBadge key={s} label={s} />
                     ))}
                   </div>
                 </div>
 
-                <div className="p-5">
-                  <p className="text-[#6B7280] text-xs mb-1 flex items-center gap-1">
-                    <MapPin size={10} /> {p.location}
+                <div className="p-4 sm:p-5 min-w-0">
+                  <p className="text-[#6B7280] text-xs mb-1 flex items-start gap-1 min-w-0">
+                    <MapPin size={10} className="shrink-0 mt-0.5" /> <span className="break-words">{p.location}</span>
                   </p>
                   <h3
-                    className="text-[#0B1F3A] mb-3 leading-snug"
+                    className="text-[#0B1F3A] mb-3 leading-snug break-words"
                     style={{ fontFamily: "'Playfair Display', serif", fontSize: "1.05rem", fontWeight: 600 }}
                   >
                     {p.title}
                   </h3>
-                  <p className="text-[#C9A84C] font-bold mb-3" style={{ fontSize: "1.1rem" }}>
+                  <p className="text-[#C9A84C] font-bold mb-3 break-words" style={{ fontSize: "clamp(0.95rem, 3.5vw, 1.1rem)" }}>
                     {p.price}
                   </p>
 
@@ -610,16 +611,16 @@ export function PublicSite({ onNavigateToDashboard, onViewListing }: PublicSiteP
       </section>
 
       {/* ── SERVICES ────────────────────────────────────── */}
-      <section id="services" className="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6">
+      <section id="services" className="py-16 sm:py-24 max-w-7xl mx-auto px-3 sm:px-6">
         <div className="text-center mb-14">
-          <p className="text-[#C9A84C] text-xs font-semibold tracking-[0.2em] uppercase mb-3">
+          <p className="text-[#C9A84C] text-[10px] sm:text-xs font-semibold tracking-[0.12em] sm:tracking-[0.2em] uppercase mb-3">
             Servicios
           </p>
           <h2
-            className="text-[#0B1F3A] leading-tight"
+            className="text-[#0B1F3A] leading-tight break-words px-1"
             style={{
               fontFamily: "'Playfair Display', serif",
-              fontSize: "clamp(1.75rem, 3vw, 2.5rem)",
+              fontSize: "clamp(1.5rem, 6vw, 2.5rem)",
               fontWeight: 600,
             }}
           >
@@ -627,11 +628,11 @@ export function PublicSite({ onNavigateToDashboard, onViewListing }: PublicSiteP
           </h2>
         </div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
           {SERVICES.map(({ icon: Icon, title, desc }) => (
             <div
               key={title}
-              className="group p-8 border border-[#E8E4DB] hover:border-[#C9A84C] bg-white hover:bg-[#F8F7F4] transition-all duration-200 cursor-pointer"
+              className="group p-5 sm:p-8 border border-[#E8E4DB] hover:border-[#C9A84C] bg-white hover:bg-[#F8F7F4] transition-all duration-200 cursor-pointer min-w-0"
             >
               <div className="w-10 h-10 bg-[#0B1F3A] flex items-center justify-center mb-5 group-hover:bg-[#C9A84C] transition-colors">
                 <Icon size={18} className="text-white group-hover:text-[#0B1F3A] transition-colors" />
@@ -650,41 +651,41 @@ export function PublicSite({ onNavigateToDashboard, onViewListing }: PublicSiteP
 
       {/* ── CONTACT ─────────────────────────────────────── */}
       <section id="contact" className="bg-[#0B1F3A] py-16 sm:py-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 grid md:grid-cols-2 gap-10 md:gap-16 items-start">
-          <div>
-            <p className="text-[#C9A84C] text-xs font-semibold tracking-[0.2em] uppercase mb-4">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 grid md:grid-cols-2 gap-10 md:gap-16 items-start">
+          <div className="min-w-0">
+            <p className="text-[#C9A84C] text-[10px] sm:text-xs font-semibold tracking-[0.12em] sm:tracking-[0.2em] uppercase mb-4">
               {t('public.contact.title')}
             </p>
             <h2
-              className="text-white mb-6 leading-tight"
+              className="text-white mb-6 leading-tight break-words"
               style={{
                 fontFamily: "'Playfair Display', serif",
-                fontSize: "clamp(1.75rem, 3vw, 2.5rem)",
+                fontSize: "clamp(1.5rem, 6vw, 2.5rem)",
                 fontWeight: 600,
               }}
             >
               {t('public.contact.heroTitle')}
             </h2>
-            <p className="text-white/60 mb-10 leading-relaxed">
+            <p className="text-white/60 mb-10 leading-relaxed break-words">
               {t('public.contact.desc')}
             </p>
 
             <div className="space-y-5">
               {CONTACT_ROWS.map(({ icon: Icon, label, val }) => (
-                <div key={label} className="flex items-center gap-4">
+                <div key={label} className="flex items-start gap-3 sm:gap-4 min-w-0">
                   <div className="w-8 h-8 border border-[#C9A84C]/40 flex items-center justify-center shrink-0">
                     <Icon size={14} className="text-[#C9A84C]" />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <p className="text-white/40 text-xs">{label}</p>
-                    <p className="text-white/90 text-sm">{val}</p>
+                    <p className="text-white/90 text-sm break-all">{val}</p>
                   </div>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="bg-white/5 border border-white/10 p-5 sm:p-8">
+          <div className="bg-white/5 border border-white/10 p-4 sm:p-8 min-w-0">
             {formSent ? (
               <div className="text-center py-12">
                 <div className="w-12 h-12 bg-[#C9A84C]/20 flex items-center justify-center mx-auto mb-4">
@@ -744,19 +745,19 @@ export function PublicSite({ onNavigateToDashboard, onViewListing }: PublicSiteP
 
       {/* ── FOOTER ──────────────────────────────────────── */}
       <footer className="bg-[#071526] py-12 border-t border-white/5">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6">
           <div className="grid md:grid-cols-3 gap-10 mb-10">
-            <div>
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-8 h-8 bg-[#C9A84C] flex items-center justify-center">
+            <div className="min-w-0">
+              <div className="flex items-center gap-3 mb-4 min-w-0">
+                <div className="w-8 h-8 bg-[#C9A84C] flex items-center justify-center shrink-0">
                   <span className="text-[#0B1F3A] font-black text-xs tracking-tighter">C21</span>
                 </div>
-                <div>
-                  <p className="text-white font-semibold text-sm" style={{ fontFamily: "'Playfair Display', serif" }}>{agentName || agentOffice}</p>
-                  <p className="text-[#C9A84C] text-xs">{agentName ? agentOffice : ""}</p>
+                <div className="min-w-0">
+                  <p className="text-white font-semibold text-sm truncate" style={{ fontFamily: "'Playfair Display', serif" }}>{agentName || agentOffice}</p>
+                  <p className="text-[#C9A84C] text-xs truncate">{agentName ? agentOffice : ""}</p>
                 </div>
               </div>
-              <p className="text-white/40 text-xs leading-relaxed max-w-xs">
+              <p className="text-white/40 text-xs leading-relaxed max-w-xs break-words">
                 {profile.presentation || t('public.hero.description')}
               </p>
             </div>
@@ -779,12 +780,12 @@ export function PublicSite({ onNavigateToDashboard, onViewListing }: PublicSiteP
               </div>
             </div>
 
-            <div>
+            <div className="min-w-0">
               <p className="text-white/60 text-xs font-semibold tracking-widest uppercase mb-4">{t('public.footer.contact')}</p>
               <div className="space-y-2">
-                {agentPhone && <p className="text-white/50 text-sm">{agentPhone}</p>}
-                {agentEmail && <p className="text-white/50 text-sm">{agentEmail}</p>}
-                {agentAddress && <p className="text-white/50 text-sm">{agentAddress}</p>}
+                {agentPhone && <p className="text-white/50 text-sm break-words">{agentPhone}</p>}
+                {agentEmail && <p className="text-white/50 text-sm break-all">{agentEmail}</p>}
+                {agentAddress && <p className="text-white/50 text-sm break-words">{agentAddress}</p>}
               </div>
               {SOCIALS.length > 0 && (
                 <div className="flex gap-3 mt-5">
@@ -804,9 +805,9 @@ export function PublicSite({ onNavigateToDashboard, onViewListing }: PublicSiteP
             </div>
           </div>
 
-          <div className="border-t border-white/5 pt-6 flex flex-col md:flex-row justify-between items-center gap-3 text-white/30 text-xs">
-            <p>{t('public.footer.rights', { year: new Date().getFullYear(), name: [agentName, agentOffice].filter(Boolean).join(" · ") })}</p>
-            <p>{t('public.footer.license')}</p>
+          <div className="border-t border-white/5 pt-6 flex flex-col md:flex-row justify-between items-center gap-3 text-white/30 text-xs text-center md:text-left">
+            <p className="break-words max-w-full px-1">{t('public.footer.rights', { year: new Date().getFullYear(), name: [agentName, agentOffice].filter(Boolean).join(" · ") })}</p>
+            <p className="shrink-0">{t('public.footer.license')}</p>
           </div>
         </div>
       </footer>
@@ -817,7 +818,7 @@ export function PublicSite({ onNavigateToDashboard, onViewListing }: PublicSiteP
           href={waLink}
           target="_blank"
           rel="noopener noreferrer"
-          className="fixed bottom-6 right-6 z-50 w-14 h-14 bg-[#25D366] flex items-center justify-center shadow-lg hover:bg-[#1da855] transition-colors"
+          className="fixed bottom-4 right-3 sm:bottom-6 sm:right-6 z-50 w-12 h-12 sm:w-14 sm:h-14 bg-[#25D366] flex items-center justify-center shadow-lg hover:bg-[#1da855] transition-colors"
           style={{ borderRadius: "50%" }}
           title="Escribir por WhatsApp"
         >
