@@ -89,7 +89,13 @@ function jsonInit(method: string, payload: unknown): RequestInit {
 // ─── Listings ────────────────────────────────────────────────────────────────
 
 export const listingsApi = {
-  list: () => request<ApiListing[]>("/listings"),
+  list: (params?: { limit?: number; offset?: number }) => {
+    const query = new URLSearchParams();
+    if (params?.limit !== undefined) query.set("limit", String(params.limit));
+    if (params?.offset !== undefined) query.set("offset", String(params.offset));
+    const queryString = query.toString();
+    return request<ApiListing[]>(`/listings${queryString ? `?${queryString}` : ""}`);
+  },
   get: (id: string) => request<ApiListing>(`/listings/${encodeURIComponent(id)}`),
   create: (listing: ApiListing) => request<ApiListing>("/listings", jsonInit("POST", listing)),
   update: (id: string, listing: ApiListing) =>

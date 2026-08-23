@@ -35,6 +35,16 @@ describe("listingsApi", () => {
     expect(result[0].listing_id).toBe("abc");
   });
 
+  it("lista inmuebles con parámetros de paginación limit y offset", async () => {
+    const listing = { ...emptyListing(), listing_id: "abc", title: "Apto" };
+    const spy = mockFetch(200, [listing]);
+
+    const result = await listingsApi.list({ limit: 10, offset: 20 });
+
+    expect(spy.mock.calls[0][0]).toBe("http://localhost:8080/listings?limit=10&offset=20");
+    expect(result).toHaveLength(1);
+  });
+
   it("crea un inmueble con POST /listings y cuerpo JSON", async () => {
     const listing = { ...emptyListing(), title: "Nuevo" };
     const spy = mockFetch(201, { ...listing, listing_id: "generated" });
