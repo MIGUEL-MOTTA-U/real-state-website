@@ -2,6 +2,7 @@
 // Punto único de integración: con Cognito configurado (Etapa 2), cada
 // petición adjunta el ID token como Bearer para el JWT authorizer.
 import { getIdToken } from "./auth";
+import { compressImageIfNeeded } from "./imageCompression";
 import type {
   AnalyticsWindow,
   ApiAnalyticsListingsResponse,
@@ -125,12 +126,13 @@ export const uploadsApi = {
    * Sube uno o varios archivos como multipart/form-data.
    * El navegador fija el boundary automáticamente (no establecer Content-Type).
    */
-  upload: (entityType: string, entityId: string, files: File[]) => {
+  upload: async (entityType: string, entityId: string, files: File[]) => {
     const form = new FormData();
     form.append("entity_type", entityType);
     form.append("entity_id", entityId);
     for (const file of files) {
-      form.append("files", file, file.name);
+      const processed = await compressImageIfNeeded(file);
+      form.append("files", processed, processed.name);
     }
     return request<ApiAsset[]>("/uploads", { method: "POST", body: form }, UPLOAD_TIMEOUT_MS);
   },
