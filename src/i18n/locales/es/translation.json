@@ -87,7 +87,8 @@
       "nav": "Navegación",
       "contact": "Contacto",
       "rights": "© {{year}} {{name}}. Todos los derechos reservados.",
-      "license": "Matrícula profesional LONJA DE PROPIEDAD RAÍZ Nº 12.847"
+      "license": "Matrícula profesional LONJA DE PROPIEDAD RAÍZ Nº 12.847",
+      "photoCredit": "Foto de portada: Daniel Barnes / Unsplash"
     }
   },
   "login": {

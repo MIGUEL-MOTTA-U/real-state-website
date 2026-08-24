@@ -11,6 +11,7 @@ import { publishedFirst, toPublicCard } from "../services/mappers";
 import { whatsappHref } from "../services/profile";
 import { useAgentProfileState } from "../hooks/useAgentProfile";
 import { AgentAvatar } from "./AgentAvatar";
+import { DEFAULT_HERO_IMAGE_URL } from "../services/assets";
 
 interface PublicSiteProps {
   onNavigateToDashboard: () => void;
@@ -77,7 +78,7 @@ export function PublicSite({ onNavigateToDashboard, onViewListing }: PublicSiteP
   // configurando metadata.hero_image_url en el perfil.
   const heroPoster =
     profile.heroImageUrl ||
-    "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1600&h=900&fit=crop&auto=format";
+    DEFAULT_HERO_IMAGE_URL;
   const waLink = whatsappHref(profile);
   const telLink = agentPhone ? `tel:${agentPhone.replace(/[^\d+]/g, "")}` : "";
   const STATS = [
@@ -807,7 +808,19 @@ export function PublicSite({ onNavigateToDashboard, onViewListing }: PublicSiteP
 
           <div className="border-t border-white/5 pt-6 flex flex-col md:flex-row justify-between items-center gap-3 text-white/30 text-xs text-center md:text-left">
             <p className="break-words max-w-full px-1">{t('public.footer.rights', { year: new Date().getFullYear(), name: [agentName, agentOffice].filter(Boolean).join(" · ") })}</p>
-            <p className="shrink-0">{t('public.footer.license')}</p>
+            <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 shrink-0 text-[11px] text-white/20">
+              <a
+                href="https://unsplash.com/@danielbarnes"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-white/40 transition-colors"
+                title="Fotografía de fondo en Unsplash por Daniel Barnes"
+              >
+                {t('public.footer.photoCredit')}
+              </a>
+              <span className="hidden sm:inline">•</span>
+              <span>{t('public.footer.license')}</span>
+            </div>
           </div>
         </div>
       </footer>

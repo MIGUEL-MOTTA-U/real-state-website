@@ -87,7 +87,8 @@
       "nav": "Navigation",
       "contact": "Contact",
       "rights": "© {{year}} {{name}}. All rights reserved.",
-      "license": "Professional License LONJA DE PROPIEDAD RAÍZ Nº 12.847"
+      "license": "Professional License LONJA DE PROPIEDAD RAÍZ Nº 12.847",
+      "photoCredit": "Cover photo: Daniel Barnes / Unsplash"
     }
   },
   "login": {

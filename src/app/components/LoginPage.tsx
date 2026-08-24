@@ -2,8 +2,8 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft, Lock } from "lucide-react";
 import { useAgentProfile } from "../hooks/useAgentProfile";
-import { useListings } from "../hooks/useListings";
 import { cognitoEnabled, signInRedirect } from "../services/auth";
+import { DEFAULT_HERO_IMAGE_URL } from "../services/assets";
 
 interface LoginPageProps {
   onLogin: () => void;
@@ -15,18 +15,8 @@ export function LoginPage({ onLogin, onBack }: LoginPageProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const profile = useAgentProfile();
-  const { listings } = useListings();
 
   const firstName = profile.name.trim().split(/\s+/)[0] ?? "";
-  const countByStatus = (status: string) =>
-    listings.filter((l) => l.publication_status === status).length;
-  // Cifras reales del backend; las que no existen no se muestran.
-  const PANEL_STATS = [
-    { n: String(countByStatus("published")), label: t('login.stats.active') },
-    { n: String(countByStatus("draft")), label: t('login.stats.drafts') },
-    { n: String(countByStatus("archived")), label: t('login.stats.archived') },
-    { n: profile.stats.satisfied, label: t('login.stats.satisfaction') },
-  ].filter(({ n }) => n);
 
   // Único método de acceso: OIDC con el Hosted UI de Cognito. El acceso
   // directo sin credenciales SOLO existe en `pnpm dev`; un build de
@@ -66,8 +56,8 @@ export function LoginPage({ onLogin, onBack }: LoginPageProps) {
         }}
       >
         <img
-          src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=900&h=1100&fit=crop&auto=format"
-          alt="Propiedad de lujo"
+          src={DEFAULT_HERO_IMAGE_URL}
+          alt="Propiedad por defecto"
           className="absolute inset-0 w-full h-full object-cover opacity-30"
         />
         <div className="absolute inset-0 flex flex-col justify-between p-12">
@@ -97,20 +87,6 @@ export function LoginPage({ onLogin, onBack }: LoginPageProps) {
             <p className="text-white/50 text-sm leading-relaxed max-w-sm">
               {t('login.panelDesc')}
             </p>
-
-            <div className="mt-10 grid grid-cols-2 gap-4">
-              {PANEL_STATS.map(({ n, label }) => (
-                <div key={label} className="bg-white/5 border border-white/10 p-4">
-                  <p
-                    className="text-[#C9A84C] mb-0.5"
-                    style={{ fontFamily: "'Playfair Display', serif", fontSize: "1.5rem" }}
-                  >
-                    {n}
-                  </p>
-                  <p className="text-white/40 text-xs">{label}</p>
-                </div>
-              ))}
-            </div>
           </div>
         </div>
       </div>
