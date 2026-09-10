@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { Building2, Eye, FileEdit, Star, TrendingUp, TrendingDown, Clock, CheckCircle2, AlertCircle, Edit3, Archive } from "lucide-react";
+import { Building2, Eye, FileEdit, Star, Clock, CheckCircle2, AlertCircle, Edit3, Archive } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useListings } from "../hooks/useListings";
 import { useAgentProfile } from "../hooks/useAgentProfile";
@@ -54,8 +54,6 @@ export function DashboardOverview() {
     {
       label: t('dashboard.kpis.total'),
       value: String(listings.length),
-      delta: "",
-      up: true,
       icon: Building2,
       color: "bg-[#0B1F3A]",
       iconColor: "text-[#C9A84C]",
@@ -63,8 +61,6 @@ export function DashboardOverview() {
     {
       label: t('dashboard.kpis.published'),
       value: String(published),
-      delta: "",
-      up: true,
       icon: Eye,
       color: "bg-[#C9A84C]",
       iconColor: "text-[#0B1F3A]",
@@ -72,8 +68,6 @@ export function DashboardOverview() {
     {
       label: t('dashboard.kpis.drafts'),
       value: String(drafts),
-      delta: archived > 0 ? t('dashboard.status.archived') + `: ${archived}` : "",
-      up: false,
       icon: FileEdit,
       color: "bg-[#1F2937]",
       iconColor: "text-white",
@@ -81,8 +75,6 @@ export function DashboardOverview() {
     {
       label: t('dashboard.kpis.featured'),
       value: String(featured),
-      delta: "",
-      up: true,
       icon: Star,
       color: "bg-[#E8E4DB]",
       iconColor: "text-[#0B1F3A]",
@@ -163,18 +155,11 @@ export function DashboardOverview() {
 
       {/* KPI Row */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-8">
-        {KPI_CARDS.map(({ label, value, delta, up, icon: Icon, color, iconColor }) => (
-          <div key={label} className="bg-white border border-[#E8E4DB] p-3 sm:p-5 min-w-0">
+        {KPI_CARDS.map(({ label, value, icon: Icon, color, iconColor }) => (
+          <div key={label} className="app-kpi p-3 sm:p-5 min-w-0">
             <div className="flex items-start justify-between mb-3 sm:mb-4 gap-2">
               <div className={`w-9 h-9 ${color} flex items-center justify-center shrink-0`}>
                 <Icon size={16} className={iconColor} />
-              </div>
-              <div className="flex items-center gap-1 shrink-0">
-                {up ? (
-                  <TrendingUp size={11} className="text-green-500" />
-                ) : (
-                  <TrendingDown size={11} className="text-amber-500" />
-                )}
               </div>
             </div>
             <p
@@ -184,7 +169,6 @@ export function DashboardOverview() {
               {value}
             </p>
             <p className="text-[#6B7280] text-xs mb-1 break-words">{label}</p>
-            {delta && <p className={`text-xs break-words ${up ? "text-green-600" : "text-amber-600"}`}>{delta}</p>}
           </div>
         ))}
       </div>
@@ -192,7 +176,7 @@ export function DashboardOverview() {
       {/* Two-column: recent listings + activity feed */}
       <div className="grid lg:grid-cols-5 gap-4 sm:gap-6 min-w-0">
         {/* Recent listings — 3 cols */}
-        <div className="lg:col-span-3 bg-white border border-[#E8E4DB] min-w-0 overflow-hidden">
+        <div className="lg:col-span-3 app-panel min-w-0 overflow-hidden">
           <div className="px-3 sm:px-5 py-3 sm:py-4 border-b border-[#E8E4DB] flex items-center justify-between gap-2 min-w-0">
             <h2 className="text-[#0B1F3A] text-sm font-semibold truncate">{t('dashboard.recentListings')}</h2>
             <button type="button" className="text-[#C9A84C] text-xs hover:underline shrink-0">{t('dashboard.viewAll')}</button>
@@ -237,7 +221,7 @@ export function DashboardOverview() {
         </div>
 
         {/* Activity feed — 2 cols */}
-        <div className="lg:col-span-2 bg-white border border-[#E8E4DB] min-w-0 overflow-hidden">
+        <div className="lg:col-span-2 app-panel min-w-0 overflow-hidden">
           <div className="px-3 sm:px-5 py-3 sm:py-4 border-b border-[#E8E4DB]">
             <h2 className="text-[#0B1F3A] text-sm font-semibold">{t('dashboard.activity')}</h2>
           </div>
@@ -270,24 +254,6 @@ export function DashboardOverview() {
             })}
           </div>
         </div>
-      </div>
-
-      {/* Quick stats bar */}
-      <div className="mt-6 bg-[#0B1F3A] p-4 sm:p-5 grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 min-w-0">
-        {[
-          { label: t('dashboard.quickStats.visits'), val: "1.247", icon: Eye },
-          { label: t('dashboard.quickStats.queries'), val: "34", icon: Clock },
-          { label: t('dashboard.quickStats.negotiation'), val: "12", icon: TrendingUp },
-          { label: t('dashboard.quickStats.projected'), val: "4", icon: CheckCircle2 },
-        ].map(({ label, val, icon: Icon }) => (
-          <div key={label} className="flex items-center gap-2 sm:gap-3 min-w-0">
-            <Icon size={14} className="text-[#C9A84C] shrink-0" />
-            <div className="min-w-0">
-              <p className="text-white font-semibold text-sm">{val}</p>
-              <p className="text-white/40 text-xs break-words leading-snug">{label}</p>
-            </div>
-          </div>
-        ))}
       </div>
     </div>
   );

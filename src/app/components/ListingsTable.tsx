@@ -57,7 +57,7 @@ export function ListingsTable({ onNewListing, onEditListing, onViewListing }: Li
       setSelected(new Set());
     } catch (err) {
       setActionError(
-        err instanceof ApiError ? `${err.message} (${err.code})` : "Error de conexión con el servidor",
+        err instanceof ApiError ? `${err.message} (${err.code})` : "Error de conexiÃ³n con el servidor",
       );
     } finally {
       setBusy(false);
@@ -70,7 +70,7 @@ export function ListingsTable({ onNewListing, onEditListing, onViewListing }: Li
     });
 
   const deleteListing = (row: ListingRow) => {
-    if (!window.confirm(`¿Eliminar definitivamente "${row.title}"?`)) return;
+    if (!window.confirm(`Â¿Eliminar definitivamente "${row.title}"?`)) return;
     void runAction(async () => {
       await listingsApi.remove(row.id);
     });
@@ -85,7 +85,7 @@ export function ListingsTable({ onNewListing, onEditListing, onViewListing }: Li
     });
 
   const deleteSelected = () => {
-    if (!window.confirm(`¿Eliminar definitivamente ${selected.size} propiedades?`)) return;
+    if (!window.confirm(`Â¿Eliminar definitivamente ${selected.size} propiedades?`)) return;
     void runAction(async () => {
       for (const id of selected) {
         await listingsApi.remove(id);
@@ -143,10 +143,10 @@ export function ListingsTable({ onNewListing, onEditListing, onViewListing }: Li
       <div className="flex flex-col md:flex-row md:items-center justify-between mb-6 gap-4">
         <div>
           <h1
-            className="text-[#0B1F3A]"
+            className="app-heading text-[#0B1F3A]"
             style={{ fontFamily: "'Playfair Display', serif", fontSize: "1.5rem", fontWeight: 600 }}
           >
-            Gestión de propiedades
+            GestiÃ³n de propiedades
           </h1>
           <p className="text-[#6B7280] text-sm">{rows.length} propiedades en total</p>
         </div>
@@ -154,14 +154,14 @@ export function ListingsTable({ onNewListing, onEditListing, onViewListing }: Li
           <button
             type="button"
             onClick={() => void refresh()}
-            className="flex items-center gap-1.5 border border-[#E8E4DB] text-[#6B7280] px-3 py-2 text-sm hover:border-[#0B1F3A] transition-colors"
+            className="app-button-secondary flex items-center gap-1.5 px-3 py-2 text-sm"
           >
             <RefreshCw size={13} className={loading ? "animate-spin" : ""} /> Actualizar
           </button>
           <button
             type="button"
             onClick={onNewListing}
-            className="flex items-center gap-1.5 bg-[#0B1F3A] text-white px-4 py-2 text-sm font-semibold hover:bg-[#C9A84C] hover:text-[#0B1F3A] transition-colors"
+            className="app-button-primary flex items-center gap-1.5 px-4 py-2 text-sm font-semibold"
           >
             <Plus size={13} /> Nueva propiedad
           </button>
@@ -180,7 +180,7 @@ export function ListingsTable({ onNewListing, onEditListing, onViewListing }: Li
       )}
 
       {/* Filter Bar */}
-      <div className="bg-white border border-[#E8E4DB] p-3 sm:p-4 mb-4 flex flex-col gap-3">
+      <div className="app-panel p-3 sm:p-4 mb-4 flex flex-col gap-3">
         <div className="relative flex-1">
           <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B7280]" />
           <input
@@ -246,12 +246,12 @@ export function ListingsTable({ onNewListing, onEditListing, onViewListing }: Li
         </div>
       )}
 
-      {/* ── MOBILE CARDS (< md) ── */}
+      {/* â”€â”€ MOBILE CARDS (< md) â”€â”€ */}
       <div className="md:hidden space-y-3">
         {filtered.map((l) => (
           <article
             key={l.id}
-            className={`bg-white border border-[#E8E4DB] overflow-hidden ${selected.has(l.id) ? "ring-1 ring-[#0B1F3A]/30" : ""}`}
+            className={`app-panel overflow-hidden ${selected.has(l.id) ? "ring-1 ring-[#0B1F3A]/30" : ""}`}
           >
             <div className="flex gap-3 p-3">
               <button type="button" onClick={() => toggleSelect(l.id)} className="text-[#6B7280] shrink-0 self-start mt-1">
@@ -272,7 +272,7 @@ export function ListingsTable({ onNewListing, onEditListing, onViewListing }: Li
                   <span className={`text-[10px] px-1.5 py-0.5 ${l.operation === "Venta" ? "bg-[#0B1F3A]/10 text-[#0B1F3A]" : "bg-[#C9A84C]/15 text-[#7a5c1a]"}`}>
                     {l.operation}
                   </span>
-                  <span className="text-[10px] text-[#6B7280] px-1.5 py-0.5 bg-[#F8F7F4]">{l.area} m²</span>
+                  <span className="text-[10px] text-[#6B7280] px-1.5 py-0.5 bg-[#F8F7F4]">{l.area} mÂ²</span>
                 </div>
               </div>
             </div>
@@ -318,14 +318,14 @@ export function ListingsTable({ onNewListing, onEditListing, onViewListing }: Li
         ))}
 
         {loading && (
-          <div className="text-center py-12 text-[#6B7280] bg-white border border-[#E8E4DB]">
+          <div className="text-center py-12 text-[#6B7280] app-panel">
             <Loader2 size={24} className="mx-auto mb-3 animate-spin opacity-60" />
             <p className="text-sm">Cargando propiedades...</p>
           </div>
         )}
 
         {!loading && filtered.length === 0 && (
-          <div className="text-center py-12 text-[#6B7280] bg-white border border-[#E8E4DB]">
+          <div className="text-center py-12 text-[#6B7280] app-panel">
             <Search size={24} className="mx-auto mb-3 opacity-40" />
             <p className="text-sm">No se encontraron propiedades</p>
           </div>
@@ -334,11 +334,11 @@ export function ListingsTable({ onNewListing, onEditListing, onViewListing }: Li
         <p className="text-[#6B7280] text-xs px-1">{filtered.length} de {rows.length} propiedades</p>
       </div>
 
-      {/* ── DESKTOP TABLE (md+) ── */}
-      <div className="hidden md:block bg-white border border-[#E8E4DB] overflow-x-auto">
+      {/* â”€â”€ DESKTOP TABLE (md+) â”€â”€ */}
+      <div className="hidden md:block app-panel overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-[#E8E4DB] bg-[#F8F7F4]">
+            <tr className="border-b border-[#E8E4DB] app-table-head">
               <th className="px-4 py-3 w-8">
                 <button type="button" onClick={toggleAll} className="text-[#6B7280]">
                   {allSelected
@@ -352,9 +352,9 @@ export function ListingsTable({ onNewListing, onEditListing, onViewListing }: Li
                 { key: "title" as SortKey, label: "Propiedad" },
                 { key: "location" as SortKey, label: "Ciudad" },
                 { key: "type" as SortKey, label: "Tipo" },
-                { key: "operation" as SortKey, label: "Operación" },
+                { key: "operation" as SortKey, label: "OperaciÃ³n" },
                 { key: "price" as SortKey, label: "Precio" },
-                { key: "area" as SortKey, label: "Área" },
+                { key: "area" as SortKey, label: "Ãrea" },
                 { key: "status" as SortKey, label: "Estado" },
                 { key: "updated" as SortKey, label: "Actualizado" },
               ].map(({ key, label }) => (
@@ -403,7 +403,7 @@ export function ListingsTable({ onNewListing, onEditListing, onViewListing }: Li
                   </span>
                 </td>
                 <td className="px-4 py-3 text-[#1F2937] font-semibold text-xs">{l.price}</td>
-                <td className="px-4 py-3 text-[#6B7280] text-xs">{l.area} m²</td>
+                <td className="px-4 py-3 text-[#6B7280] text-xs">{l.area} mÂ²</td>
                 <td className="px-4 py-3">
                   <span className={`text-xs px-2 py-0.5 ${statusStyle(l.status)}`}>
                     {l.status}
@@ -468,8 +468,8 @@ export function ListingsTable({ onNewListing, onEditListing, onViewListing }: Li
             <p className="text-sm">No se encontraron propiedades</p>
             <p className="text-xs mt-1">
               {rows.length === 0
-                ? "Crea tu primera propiedad con el botón «Nueva propiedad»"
-                : "Intenta con otros filtros de búsqueda"}
+                ? "Crea tu primera propiedad con el botÃ³n Â«Nueva propiedadÂ»"
+                : "Intenta con otros filtros de bÃºsqueda"}
             </p>
           </div>
         )}

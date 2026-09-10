@@ -110,7 +110,7 @@ export function AnalyticsView() {
       <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-6">
         <div>
           <p
-            className="text-[#0B1F3A] leading-none mb-1"
+            className="app-heading text-[#0B1F3A] leading-none mb-1"
             style={{ fontFamily: "'Playfair Display', serif", fontSize: "1.75rem", fontWeight: 600 }}
           >
             Analítica de visitas
@@ -121,7 +121,7 @@ export function AnalyticsView() {
           </p>
         </div>
 
-        <div className="flex items-center gap-1 border border-[#E8E4DB] p-1 bg-white overflow-x-auto max-w-full">
+        <div className="app-panel flex items-center gap-1 p-1 overflow-x-auto max-w-full">
           {WINDOWS.map(({ id, label }) => {
             const active = windowSel === id;
             return (
@@ -148,14 +148,12 @@ export function AnalyticsView() {
           icon={Eye}
           label="Vistas totales"
           value={kpis.views}
-          color="bg-[#0B1F3A]"
           iconColor="text-[#C9A84C]"
         />
         <KpiCard
           icon={Users}
           label="Visitantes únicos"
           value={kpis.visitors}
-          color="bg-[#C9A84C]"
           textColor="text-[#0B1F3A]"
           iconColor="text-[#0B1F3A]"
         />
@@ -163,15 +161,13 @@ export function AnalyticsView() {
           icon={BarChart3}
           label="Inmuebles en ranking"
           value={kpis.ranked}
-          color="bg-[#1F2937]"
-          iconColor="text-white"
+          iconColor="text-[#0B1F3A]"
         />
         <KpiCard
           icon={Timer}
           label="Duración media"
           value={formatDuration(kpis.avgDurationAcrossRanked)}
-          color="bg-[#0B1F3A]"
-          textColor="text-white"
+          textColor="text-[#0B1F3A]"
           iconColor="text-[#C9A84C]"
         />
       </div>
@@ -193,7 +189,7 @@ export function AnalyticsView() {
       )}
 
       {/* ── RANKING TABLE ── */}
-      <div className="bg-white border border-[#E8E4DB]">
+      <div className="app-panel">
         <div className="px-5 py-3 border-b border-[#E8E4DB] flex items-center justify-between">
           <p className="text-[#0B1F3A] text-xs font-semibold uppercase tracking-wide">
             Ranking de inmuebles
@@ -344,20 +340,18 @@ function KpiCard({
   icon: Icon,
   label,
   value,
-  color,
-  textColor = "text-white",
+  textColor = "text-[#0B1F3A]",
   iconColor,
 }: {
   icon: typeof Eye;
   label: string;
   value: number | string;
-  color: string;
   textColor?: string;
   iconColor: string;
 }) {
   return (
-    <div className={`${color} ${textColor} p-4 flex items-center gap-3 border border-[#E8E4DB]/40 shadow-xs`}>
-      <div className={`${iconColor} bg-black/10 p-2 rounded-xs`}>
+    <div className={`app-kpi ${textColor} p-4 flex items-center gap-3`}>
+      <div className={`${iconColor} bg-[#F2F0EA] p-2`}>
         <Icon size={18} />
       </div>
       <div className="min-w-0">

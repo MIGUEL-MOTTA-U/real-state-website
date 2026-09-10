@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  Phone, MessageCircle, Mail, MapPin, ChevronDown,
+  Phone, MessageCircle, Mail, MapPin,
   Home, Key, TrendingUp, Shield, Star, Award,
   Instagram, Linkedin, Facebook, ArrowRight, Menu, X, Building2
 } from "lucide-react";
@@ -238,7 +238,7 @@ export function PublicSite({ onNavigateToDashboard, onViewListing }: PublicSiteP
       {/* ── NAV ─────────────────────────────────────────── */}
       <header
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-          scrolled ? "bg-[#0B1F3A]/95 backdrop-blur-sm shadow-lg" : "bg-transparent"
+          scrolled ? "bg-[#071526]/95 border-b border-white/10" : "bg-transparent"
         }`}
       >
         <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
@@ -313,7 +313,7 @@ export function PublicSite({ onNavigateToDashboard, onViewListing }: PublicSiteP
       {/* min-h + altura dinámica: evita que CTAs y chevron choquen en
           viewports cortos (iPhone SE / landscape). pt-20 deja aire bajo
           el header fijo. */}
-      <section id="hero" className="relative min-h-[100svh] h-[100svh] overflow-hidden">
+      <section id="hero" className="relative min-h-[88svh] overflow-hidden">
         <video
           className="absolute inset-0 w-full h-full object-cover"
           autoPlay
@@ -331,13 +331,13 @@ export function PublicSite({ onNavigateToDashboard, onViewListing }: PublicSiteP
         <div
           className="absolute inset-0"
           style={{
-            background: "linear-gradient(160deg, rgba(11,31,58,0.85) 0%, rgba(11,31,58,0.55) 50%, rgba(11,31,58,0.75) 100%)",
+            background: "rgba(7, 21, 38, 0.72)",
           }}
         />
 
-        <div className="relative h-full flex flex-col justify-center max-w-7xl mx-auto px-3 sm:px-6 pt-20 pb-16 min-w-0">
+        <div className="relative min-h-[88svh] flex flex-col justify-center app-section pt-20 pb-14 min-w-0">
           <div className="max-w-2xl min-w-0 w-full">
-            <p className="text-[#C9A84C] text-[10px] sm:text-sm font-semibold tracking-[0.12em] sm:tracking-[0.2em] uppercase mb-3 sm:mb-4">
+            <p className="app-eyebrow mb-3 sm:mb-4">
               {t('public.hero.premium')}
             </p>
             <h1
@@ -388,22 +388,13 @@ export function PublicSite({ onNavigateToDashboard, onViewListing }: PublicSiteP
               </button>
             </div>
           </div>
-
-          <div className="absolute bottom-8 sm:bottom-10 left-1/2 -translate-x-1/2 hidden sm:flex flex-col items-center gap-2 text-white/40">
-            <span className="text-xs tracking-widest uppercase">{t('public.hero.explore')}</span>
-            <ChevronDown size={16} className="animate-bounce" />
-          </div>
         </div>
-
-        <div className="absolute bottom-0 left-0 right-0 h-24"
-          style={{ background: "linear-gradient(to top, #F8F7F4, transparent)" }}
-        />
       </section>
 
       {/* ── STATS BAR ───────────────────────────────────── */}
       {STATS.length > 0 && (
         <section className="bg-[#0B1F3A] py-6">
-          <div className="max-w-7xl mx-auto px-3 sm:px-6 grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
+          <div className="app-section grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
             {STATS.map(({ n, label }, i) => (
               <div key={label} className={`min-w-0 ${i === 0 ? "" : "md:border-l md:border-white/10 md:pl-6"}`}>
                 <p
@@ -420,7 +411,7 @@ export function PublicSite({ onNavigateToDashboard, onViewListing }: PublicSiteP
       )}
 
       {/* ── ABOUT ───────────────────────────────────────── */}
-      <section id="about" className="py-16 sm:py-24 max-w-7xl mx-auto px-3 sm:px-6">
+      <section id="about" className="py-16 sm:py-24 app-section">
         <div className="grid md:grid-cols-2 gap-10 md:gap-16 items-center">
           {/* Padding interno (no -left/-top negativos): evita overflow a 320px. */}
           <div className="relative pl-3 pt-3 sm:pl-4 sm:pt-4">
@@ -526,8 +517,8 @@ export function PublicSite({ onNavigateToDashboard, onViewListing }: PublicSiteP
       </section>
 
       {/* ── FEATURED LISTINGS ───────────────────────────── */}
-      <section id="listings" className="py-16 sm:py-24 bg-[#F0EDE6]">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6">
+      <section id="listings" className="py-16 sm:py-24 bg-[#F2F0EA]">
+        <div className="app-section">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
             <div>
               <p className="text-[#C9A84C] text-xs font-semibold tracking-[0.2em] uppercase mb-3">
@@ -553,7 +544,7 @@ export function PublicSite({ onNavigateToDashboard, onViewListing }: PublicSiteP
             {LISTINGS.map((p) => (
               <article
                 key={p.id}
-                className="bg-white group overflow-hidden cursor-pointer hover:shadow-xl transition-shadow duration-300"
+                className="app-panel group overflow-hidden cursor-pointer transition-colors duration-200 hover:border-[#B9973A]"
                 onClick={() => {
                   const raw = rawById.get(String(p.id));
                   if (raw) onViewListing(raw);
@@ -565,7 +556,7 @@ export function PublicSite({ onNavigateToDashboard, onViewListing }: PublicSiteP
                     alt={p.title}
                     loading="lazy"
                     decoding="async"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    className="w-full h-full object-cover"
                   />
                   <div className="absolute top-3 left-3 flex flex-wrap gap-1.5 max-w-[calc(100%-1.5rem)]">
                     {p.status.map((s) => (
@@ -612,7 +603,7 @@ export function PublicSite({ onNavigateToDashboard, onViewListing }: PublicSiteP
       </section>
 
       {/* ── SERVICES ────────────────────────────────────── */}
-      <section id="services" className="py-16 sm:py-24 max-w-7xl mx-auto px-3 sm:px-6">
+      <section id="services" className="py-16 sm:py-24 app-section">
         <div className="text-center mb-14">
           <p className="text-[#C9A84C] text-[10px] sm:text-xs font-semibold tracking-[0.12em] sm:tracking-[0.2em] uppercase mb-3">
             Servicios
@@ -633,10 +624,10 @@ export function PublicSite({ onNavigateToDashboard, onViewListing }: PublicSiteP
           {SERVICES.map(({ icon: Icon, title, desc }) => (
             <div
               key={title}
-              className="group p-5 sm:p-8 border border-[#E8E4DB] hover:border-[#C9A84C] bg-white hover:bg-[#F8F7F4] transition-all duration-200 cursor-pointer min-w-0"
+              className="app-panel p-5 sm:p-7 transition-colors duration-200 hover:border-[#B9973A] min-w-0"
             >
-              <div className="w-10 h-10 bg-[#0B1F3A] flex items-center justify-center mb-5 group-hover:bg-[#C9A84C] transition-colors">
-                <Icon size={18} className="text-white group-hover:text-[#0B1F3A] transition-colors" />
+              <div className="w-10 h-10 bg-[#0B1F3A] flex items-center justify-center mb-5">
+                <Icon size={18} className="text-white" />
               </div>
               <h3
                 className="text-[#0B1F3A] mb-3"
@@ -652,7 +643,7 @@ export function PublicSite({ onNavigateToDashboard, onViewListing }: PublicSiteP
 
       {/* ── CONTACT ─────────────────────────────────────── */}
       <section id="contact" className="bg-[#0B1F3A] py-16 sm:py-24">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 grid md:grid-cols-2 gap-10 md:gap-16 items-start">
+        <div className="app-section grid md:grid-cols-2 gap-10 md:gap-16 items-start">
           <div className="min-w-0">
             <p className="text-[#C9A84C] text-[10px] sm:text-xs font-semibold tracking-[0.12em] sm:tracking-[0.2em] uppercase mb-4">
               {t('public.contact.title')}
@@ -746,7 +737,7 @@ export function PublicSite({ onNavigateToDashboard, onViewListing }: PublicSiteP
 
       {/* ── FOOTER ──────────────────────────────────────── */}
       <footer className="bg-[#071526] py-12 border-t border-white/5">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6">
+        <div className="app-section">
           <div className="grid md:grid-cols-3 gap-10 mb-10">
             <div className="min-w-0">
               <div className="flex items-center gap-3 mb-4 min-w-0">

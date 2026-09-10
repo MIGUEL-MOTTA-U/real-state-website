@@ -1,7 +1,7 @@
 import { useState } from "react";
 import {
   LayoutDashboard, Building2, PlusSquare, Settings,
-  LogOut, ChevronRight, Search, Menu, BarChart3,
+  LogOut, ChevronRight, Menu, BarChart3,
 } from "lucide-react";
 import { DashboardOverview } from "./DashboardOverview";
 import { ListingsTable } from "./ListingsTable";
@@ -10,7 +10,6 @@ import { ListingDetailView } from "./ListingDetailView";
 import { SettingsView } from "./SettingsView";
 import { AnalyticsView } from "./AnalyticsView";
 import { AgentAvatar } from "./AgentAvatar";
-import { useListings } from "../hooks/useListings";
 import { useAgentProfile } from "../hooks/useAgentProfile";
 import type { ApiListing } from "../services/types";
 
@@ -39,11 +38,7 @@ export function DashboardShell({ onLogout }: DashboardShellProps) {
   const [view, setView] = useState<DashView>("overview");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [editingListing, setEditingListing] = useState<ApiListing | null>(null);
-  const { listings } = useListings();
   const profile = useAgentProfile();
-
-  const countByStatus = (status: string) =>
-    String(listings.filter((l) => l.publication_status === status).length);
 
   const pageTitle: Record<DashView, string> = {
     overview: "Resumen",
@@ -56,7 +51,7 @@ export function DashboardShell({ onLogout }: DashboardShellProps) {
   };
 
   return (
-    <div className="flex h-screen bg-[#F8F7F4] overflow-hidden" style={{ fontFamily: "'Inter', sans-serif" }}>
+    <div className="flex h-screen bg-[#F6F5F1] overflow-hidden" style={{ fontFamily: "'Inter', sans-serif" }}>
 
       {/* Sidebar overlay (mobile) */}
       {sidebarOpen && (
@@ -68,7 +63,7 @@ export function DashboardShell({ onLogout }: DashboardShellProps) {
 
       {/* ── SIDEBAR ─────────────────────────────────────── */}
       <aside
-        className={`fixed md:relative top-0 left-0 h-full z-40 flex flex-col w-[220px] bg-[#0B1F3A] transition-transform duration-200 ${
+        className={`fixed md:relative top-0 left-0 h-full z-40 flex flex-col w-[248px] bg-[#071526] transition-transform duration-200 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
         }`}
       >
@@ -91,7 +86,7 @@ export function DashboardShell({ onLogout }: DashboardShellProps) {
         </div>
 
         {/* Nav */}
-        <nav className="flex-1 p-3 space-y-0.5 overflow-y-auto">
+        <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
           <p className="text-white/30 text-[9px] font-bold uppercase tracking-[0.15em] px-3 py-2 mt-1">
             Panel de control
           </p>
@@ -110,27 +105,6 @@ export function DashboardShell({ onLogout }: DashboardShellProps) {
               {(view === id) && <ChevronRight size={11} className="ml-auto text-[#C9A84C]" />}
             </button>
           ))}
-
-          <div className="border-t border-white/8 mt-4 pt-4">
-            <p className="text-white/30 text-[9px] font-bold uppercase tracking-[0.15em] px-3 py-2">
-              Estado
-            </p>
-            <div className="px-3 py-2 space-y-2">
-              {[
-                { label: "Publicadas", val: countByStatus("published"), color: "bg-green-400" },
-                { label: "Borradores", val: countByStatus("draft"), color: "bg-amber-400" },
-                { label: "Archivadas", val: countByStatus("archived"), color: "bg-gray-400" },
-              ].map(({ label, val, color }) => (
-                <div key={label} className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <div className={`w-1.5 h-1.5 rounded-full ${color}`} />
-                    <span className="text-white/50 text-xs">{label}</span>
-                  </div>
-                  <span className="text-white/70 text-xs font-semibold">{val}</span>
-                </div>
-              ))}
-            </div>
-          </div>
         </nav>
 
         {/* User section */}
@@ -185,17 +159,7 @@ export function DashboardShell({ onLogout }: DashboardShellProps) {
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            {/* Search */}
-            <div className="hidden md:flex items-center gap-2 border border-[#E8E4DB] px-3 py-1.5 text-[#6B7280]">
-              <Search size={12} />
-              <input
-                placeholder="Buscar propiedades..."
-                className="text-xs w-36 focus:outline-none text-[#1F2937] placeholder-[#9CA3AF] bg-transparent"
-              />
-            </div>
-
-            {/* Avatar */}
+          <div className="flex items-center gap-3">            {/* Avatar */}
             <button
               className="flex items-center gap-2 hover:opacity-80 transition-opacity"
               onClick={() => setView("settings")}
@@ -212,7 +176,7 @@ export function DashboardShell({ onLogout }: DashboardShellProps) {
         </header>
 
         {/* Content area */}
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6">
+        <main className="flex-1 overflow-y-auto p-4 sm:p-6 bg-[#F6F5F1]">
           {view === "overview" && <DashboardOverview />}
           {view === "listings" && (
             <ListingsTable

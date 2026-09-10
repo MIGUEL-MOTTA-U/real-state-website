@@ -47,18 +47,16 @@ export function LoginPage({ onLogin, onBack }: LoginPageProps) {
   };
 
   return (
-    <div className="min-h-screen bg-[#0B1F3A] flex" style={{ fontFamily: "'Inter', sans-serif" }}>
+    <div className="min-h-screen bg-[#071526] flex" style={{ fontFamily: "'Inter', sans-serif" }}>
       {/* Left panel — decorative */}
       <div
         className="hidden lg:flex flex-1 relative overflow-hidden"
-        style={{
-          background: "linear-gradient(135deg, #071526 0%, #0B1F3A 50%, #12294F 100%)",
-        }}
+        style={{ background: "#071526" }}
       >
         <img
           src={DEFAULT_HERO_IMAGE_URL}
           alt="Propiedad por defecto"
-          className="absolute inset-0 w-full h-full object-cover opacity-30"
+          className="absolute inset-0 w-full h-full object-cover opacity-25"
         />
         <div className="absolute inset-0 flex flex-col justify-between p-12">
           <div className="flex items-center gap-3">
@@ -92,7 +90,7 @@ export function LoginPage({ onLogin, onBack }: LoginPageProps) {
       </div>
 
       {/* Right panel — login form */}
-      <div className="w-full lg:w-[480px] flex flex-col justify-center p-8 lg:p-12 bg-[#F8F7F4]">
+      <div className="w-full lg:w-[480px] flex flex-col justify-center p-6 sm:p-8 lg:p-12 bg-[#F6F5F1]">
         <button
           onClick={onBack}
           className="flex items-center gap-2 text-[#6B7280] hover:text-[#0B1F3A] text-sm mb-8 transition-colors w-fit"
@@ -102,7 +100,7 @@ export function LoginPage({ onLogin, onBack }: LoginPageProps) {
         </button>
 
         <div className="mb-8">
-          <p className="text-[#C9A84C] text-xs font-semibold tracking-[0.2em] uppercase mb-2">
+          <p className="app-eyebrow mb-2">
             {t('login.private')}
           </p>
           <h1
@@ -126,7 +124,7 @@ export function LoginPage({ onLogin, onBack }: LoginPageProps) {
           type="button"
           onClick={handleSignIn}
           disabled={loading}
-          className="w-full flex items-center justify-center gap-2 bg-[#0B1F3A] text-white py-3 text-sm font-semibold hover:bg-[#C9A84C] hover:text-[#0B1F3A] transition-colors disabled:opacity-60"
+          className="app-button-primary w-full flex items-center justify-center gap-2 py-3 text-sm font-semibold disabled:opacity-60"
         >
           <Lock size={14} />
           {loading ? t('login.form.verifying') : t('login.form.submit')}
