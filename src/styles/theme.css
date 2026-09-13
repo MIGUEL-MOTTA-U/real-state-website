@@ -46,6 +46,15 @@
   --off-white: #F6F5F1;
   --mid-grey: #6B7280;
   --dark-grey: #1F2937;
+
+  /* Century 21 Colombia Semantic Tokens (CR-002 / UI-SPEC) */
+  --c21-primary-gold: #BEAF87;
+  --c21-gold-hover: #A8935E;
+  --c21-dark-charcoal: #252526;
+  --c21-dark-slate: #343A40;
+  --c21-light-text: #E6E7E8;
+  --c21-pure-white: #FFFFFF;
+  --c21-border-glass: rgba(190, 175, 135, 0.25);
 }
 
 .dark {
@@ -124,6 +133,13 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-c21-primary-gold: var(--c21-primary-gold);
+  --color-c21-gold-hover: var(--c21-gold-hover);
+  --color-c21-dark-charcoal: var(--c21-dark-charcoal);
+  --color-c21-dark-slate: var(--c21-dark-slate);
+  --color-c21-light-text: var(--c21-light-text);
+  --color-c21-pure-white: var(--c21-pure-white);
+  --color-c21-border-glass: var(--c21-border-glass);
 }
 
 @layer base {

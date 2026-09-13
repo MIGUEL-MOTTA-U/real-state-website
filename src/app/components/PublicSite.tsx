@@ -12,6 +12,8 @@ import { whatsappHref } from "../services/profile";
 import { useAgentProfileState } from "../hooks/useAgentProfile";
 import { AgentAvatar } from "./AgentAvatar";
 import { DEFAULT_HERO_IMAGE_URL } from "../services/assets";
+import { HeroVideoScroll } from "./HeroVideoScroll";
+import { HeroSearchBar } from "./HeroSearchBar";
 
 interface PublicSiteProps {
   onNavigateToDashboard: () => void;
@@ -309,87 +311,16 @@ export function PublicSite({ onNavigateToDashboard, onViewListing }: PublicSiteP
         )}
       </header>
 
-      {/* ── HERO ────────────────────────────────────────── */}
-      {/* min-h + altura dinámica: evita que CTAs y chevron choquen en
-          viewports cortos (iPhone SE / landscape). pt-20 deja aire bajo
-          el header fijo. */}
-      <section id="hero" className="relative min-h-[88svh] overflow-hidden">
-        <video
-          className="absolute inset-0 w-full h-full object-cover"
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload={profile.heroVideoUrl ? "auto" : "none"}
-          poster={heroPoster}
-        >
-          {/* Sin video configurado no se emite <source src=""> (algunos
-              navegadores lo intentan descargar y reportan error). */}
-          {profile.heroVideoUrl && <source src={profile.heroVideoUrl} type="video/mp4" />}
-        </video>
-
-        <div
-          className="absolute inset-0"
-          style={{
-            background: "rgba(7, 21, 38, 0.72)",
-          }}
-        />
-
-        <div className="relative min-h-[88svh] flex flex-col justify-center app-section pt-20 pb-14 min-w-0">
-          <div className="max-w-2xl min-w-0 w-full">
-            <p className="app-eyebrow mb-3 sm:mb-4">
-              {t('public.hero.premium')}
-            </p>
-            <h1
-              className="text-white mb-3 sm:mb-4 leading-tight break-words"
-              style={{
-                fontFamily: "'Playfair Display', serif",
-                fontSize: "clamp(1.85rem, 9vw, 5rem)",
-                fontWeight: 600,
-              }}
-            >
-              {agentName || agentOffice}
-            </h1>
-            <p className="text-white/70 text-sm sm:text-lg mb-2 break-words">
-              {agentHeadline}
-            </p>
-            <p className="text-white/50 text-sm mb-6 sm:mb-10 max-w-lg line-clamp-4 sm:line-clamp-none break-words">
-              {profile.presentation || t('public.hero.description')}
-            </p>
-
-            <div className="flex flex-col min-[380px]:flex-row min-[380px]:flex-wrap gap-2 sm:gap-3">
-              {waLink && (
-                <a
-                  href={waLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-2 bg-[#25D366] text-white px-4 sm:px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold hover:bg-[#1da855] transition-colors"
-                >
-                  <MessageCircle size={16} className="shrink-0" />
-                  {t('public.hero.whatsapp')}
-                </a>
-              )}
-              {telLink && (
-                <a
-                  href={telLink}
-                  className="flex items-center justify-center gap-2 bg-[#C9A84C] text-[#0B1F3A] px-4 sm:px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold hover:bg-[#e8c97a] transition-colors"
-                >
-                  <Phone size={16} className="shrink-0" />
-                  {t('public.hero.call')}
-                </a>
-              )}
-              <button
-                type="button"
-                onClick={() => scrollTo("contact")}
-                className="flex items-center justify-center gap-2 border border-white/40 text-white px-4 sm:px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold hover:border-[#C9A84C] hover:text-[#C9A84C] transition-colors"
-              >
-                <Mail size={16} className="shrink-0" />
-                {t('public.hero.contact')}
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* ── CINEMATIC SCROLL HERO & C21 SEARCH BAR (CR-002) ──────────────── */}
+      <HeroVideoScroll
+        videoSrc={profile.heroVideoUrl || "/assets/videos/hero-take.mp4"}
+        posterSrc={heroPoster}
+        agentName={agentName || agentOffice}
+        agentOffice={agentOffice}
+        agentHeadline={agentHeadline}
+        onContactClick={() => scrollTo("contact")}
+        onSearch={() => scrollTo("listings")}
+      />
 
       {/* ── STATS BAR ───────────────────────────────────── */}
       {STATS.length > 0 && (
