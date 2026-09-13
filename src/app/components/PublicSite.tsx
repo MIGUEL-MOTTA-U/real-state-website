@@ -1,19 +1,15 @@
-import { useState, useEffect, useMemo } from "react";
-import { useTranslation } from "react-i18next";
 import {
   Phone, MessageCircle, Mail, MapPin,
-  Home, Key, TrendingUp, Shield, Star, Award,
-  Instagram, Linkedin, Facebook, ArrowRight, Menu, X, Building2
+  Home, Key, TrendingUp, Shield,
+  Instagram, Linkedin, Facebook, ArrowRight, Menu, X
 } from "lucide-react";
 import { listingsApi } from "../services/api";
 import type { ApiListing } from "../services/types";
 import { publishedFirst, toPublicCard } from "../services/mappers";
-import { whatsappHref } from "../services/profile";
 import { useAgentProfileState } from "../hooks/useAgentProfile";
 import { AgentAvatar } from "./AgentAvatar";
 import { DEFAULT_HERO_IMAGE_URL } from "../services/assets";
 import { HeroVideoScroll } from "./HeroVideoScroll";
-import { HeroSearchBar } from "./HeroSearchBar";
 
 interface PublicSiteProps {
   onNavigateToDashboard: () => void;
@@ -81,14 +77,6 @@ export function PublicSite({ onNavigateToDashboard, onViewListing }: PublicSiteP
   const heroPoster =
     profile.heroImageUrl ||
     DEFAULT_HERO_IMAGE_URL;
-  const waLink = whatsappHref(profile);
-  const telLink = agentPhone ? `tel:${agentPhone.replace(/[^\d+]/g, "")}` : "";
-  const STATS = [
-    { n: profile.stats.sold, label: t("public.stats.sold") },
-    { n: profile.stats.experience, label: t("public.stats.experience") },
-    { n: profile.stats.satisfied, label: t("public.stats.satisfied") },
-    { n: profile.stats.ranking, label: t("public.stats.topAgent") },
-  ].filter(({ n }) => n);
   const SOCIALS = [
     { Icon: Instagram, href: profile.instagramUrl },
     { Icon: Linkedin, href: profile.linkedinUrl },
@@ -188,23 +176,23 @@ export function PublicSite({ onNavigateToDashboard, onViewListing }: PublicSiteP
   const SERVICES = [
     {
       icon: Home,
-      title: t('public.services.buySell'),
-      desc: t('public.services.buySellDesc'),
+      title: "Compra & Venta de Lujo",
+      desc: "Representación personalizada en inmuebles de alto standing.",
     },
     {
       icon: Key,
-      title: t('public.services.rent'),
-      desc: t('public.services.rentDesc'),
+      title: "Gestión de Arrendamiento Premium",
+      desc: "Selección y administración de residencias exclusivas.",
     },
     {
       icon: TrendingUp,
-      title: t('public.services.valuation'),
-      desc: t('public.services.valuationDesc'),
+      title: "Valoración Arquitectónica & Peritaje",
+      desc: "Tasación experta de mercado y activos singulares.",
     },
     {
       icon: Shield,
-      title: t('public.services.legalAdvice'),
-      desc: t('public.services.legalAdviceDesc'),
+      title: "Asesoría Legal Inmobiliaria",
+      desc: "Blindaje contractual, estructuración patrimonial y debida diligencia.",
     },
   ];
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -311,141 +299,18 @@ export function PublicSite({ onNavigateToDashboard, onViewListing }: PublicSiteP
         )}
       </header>
 
-      {/* ── CINEMATIC SCROLL HERO & C21 SEARCH BAR (CR-002) ──────────────── */}
+      {/* ── CINEMATIC SCROLL HERO & C21 SEARCH BAR (CR-003) ──────────────── */}
       <HeroVideoScroll
         videoSrc={profile.heroVideoUrl || "/assets/videos/hero-take.mp4"}
         posterSrc={heroPoster}
         agentName={agentName || agentOffice}
         agentOffice={agentOffice}
         agentHeadline={agentHeadline}
+        profile={profile}
+        services={SERVICES}
         onContactClick={() => scrollTo("contact")}
         onSearch={() => scrollTo("listings")}
       />
-
-      {/* ── STATS BAR ───────────────────────────────────── */}
-      {STATS.length > 0 && (
-        <section className="bg-[#0B1F3A] py-6">
-          <div className="app-section grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
-            {STATS.map(({ n, label }, i) => (
-              <div key={label} className={`min-w-0 ${i === 0 ? "" : "md:border-l md:border-white/10 md:pl-6"}`}>
-                <p
-                  className="text-[#C9A84C] mb-0.5 break-words"
-                  style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(1.25rem, 5vw, 1.75rem)", fontWeight: 600 }}
-                >
-                  {n}
-                </p>
-                <p className="text-white/50 text-[11px] sm:text-xs break-words leading-snug">{label}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* ── ABOUT ───────────────────────────────────────── */}
-      <section id="about" className="py-16 sm:py-24 app-section">
-        <div className="grid md:grid-cols-2 gap-10 md:gap-16 items-center">
-          {/* Padding interno (no -left/-top negativos): evita overflow a 320px. */}
-          <div className="relative pl-3 pt-3 sm:pl-4 sm:pt-4">
-            <div className="absolute inset-0 border border-[#C9A84C]/30 pointer-events-none" />
-            {profile.avatarUrl ? (
-              <img
-                src={profile.avatarUrl}
-                alt={`${agentName}, Agente ${agentOffice}`}
-                loading="lazy"
-                decoding="async"
-                // `object-cover` + `object-center` recorta cualquier ratio
-                // (1:1, 4:3, 16:9, 9:16) sin deformar ni dejar bandas.
-                // `bg-[#E8E4DB]` rellena mientras carga o si la URL
-                // rompe, evitando un hueco blanco. `onError` cae al
-                // avatar de iniciales para que la sección no quede
-                // con imagen rota.
-                className="relative w-full object-cover object-center bg-[#E8E4DB]"
-                style={{ aspectRatio: "3/4" }}
-                onError={(e) => {
-                  e.currentTarget.style.display = "none";
-                  e.currentTarget.nextElementSibling?.classList.remove("hidden");
-                }}
-              />
-            ) : null}
-            <AgentAvatar
-              name={agentName}
-              className={`relative w-full aspect-[3/4] object-cover ${profile.avatarUrl ? "hidden" : ""}`}
-              textClass="text-5xl sm:text-7xl"
-            />
-            {profile.awardText && (
-              <div
-                className="absolute bottom-0 left-0 right-0 p-3 sm:p-6"
-                style={{ background: "linear-gradient(to top, rgba(11,31,58,0.95), transparent)" }}
-              >
-                <div className="flex items-start gap-2 min-w-0">
-                  <Award size={16} className="text-[#C9A84C] shrink-0 mt-0.5" />
-                  <span className="text-white/90 text-xs sm:text-sm break-words">{profile.awardText}</span>
-                </div>
-              </div>
-            )}
-          </div>
-
-          <div className="min-w-0">
-            <p className="text-[#C9A84C] text-[10px] sm:text-xs font-semibold tracking-[0.12em] sm:tracking-[0.2em] uppercase mb-4">
-              {t('public.about.title')}
-            </p>
-            <h2
-              className="text-[#0B1F3A] mb-6 leading-tight break-words"
-              style={{
-                fontFamily: "'Playfair Display', serif",
-                fontSize: "clamp(1.5rem, 6vw, 2.75rem)",
-                fontWeight: 600,
-              }}
-            >
-              {t('public.about.heroTitle')}
-            </h2>
-            <p className="text-[#6B7280] mb-4 leading-relaxed break-words">
-              {profile.bio || t('public.about.desc1')}
-            </p>
-            <p className="text-[#6B7280] mb-8 leading-relaxed break-words">
-              {profile.aboutExtra || t('public.about.desc2')}
-            </p>
-
-            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-3 sm:gap-4 mb-8">
-              {[
-                { icon: Star, text: t('public.about.gold') },
-                { icon: Award, text: t('public.about.certified') },
-                { icon: Building2, text: t('public.about.luxury') },
-                { icon: Shield, text: t('public.about.legal') },
-              ].map(({ icon: Icon, text }) => (
-                <div key={text} className="flex items-start gap-2 min-w-0">
-                  <Icon size={14} className="text-[#C9A84C] shrink-0 mt-0.5" />
-                  <span className="text-[#1F2937] text-sm break-words">{text}</span>
-                </div>
-              ))}
-            </div>
-
-            <div className="flex flex-col sm:flex-row sm:items-center gap-3 p-4 bg-[#F0EDE6] border-l-2 border-[#C9A84C]">
-              <div className="flex items-center gap-3 min-w-0 flex-1">
-                <AgentAvatar
-                  src={profile.avatarUrl}
-                  name={agentName}
-                  className="w-12 h-12 rounded-full shrink-0"
-                />
-                <div className="min-w-0">
-                  <p className="text-[#0B1F3A] text-sm font-semibold truncate">{agentName || agentOffice}</p>
-                  <p className="text-[#6B7280] text-xs truncate">{agentHeadline}</p>
-                </div>
-              </div>
-              {waLink && (
-                <a
-                  href={waLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="shrink-0 self-stretch sm:self-auto text-center bg-[#0B1F3A] text-[#F8F7F4] text-xs px-4 py-2 hover:bg-[#C9A84C] hover:text-[#0B1F3A] transition-colors"
-                >
-                  {t('public.about.write')}
-                </a>
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
 
       {/* ── FEATURED LISTINGS ───────────────────────────── */}
       <section id="listings" className="py-16 sm:py-24 bg-[#F2F0EA]">
@@ -533,44 +398,6 @@ export function PublicSite({ onNavigateToDashboard, onViewListing }: PublicSiteP
         </div>
       </section>
 
-      {/* ── SERVICES ────────────────────────────────────── */}
-      <section id="services" className="py-16 sm:py-24 app-section">
-        <div className="text-center mb-14">
-          <p className="text-[#C9A84C] text-[10px] sm:text-xs font-semibold tracking-[0.12em] sm:tracking-[0.2em] uppercase mb-3">
-            Servicios
-          </p>
-          <h2
-            className="text-[#0B1F3A] leading-tight break-words px-1"
-            style={{
-              fontFamily: "'Playfair Display', serif",
-              fontSize: "clamp(1.5rem, 6vw, 2.5rem)",
-              fontWeight: 600,
-            }}
-          >
-            Un servicio completo, a su medida
-          </h2>
-        </div>
-
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-          {SERVICES.map(({ icon: Icon, title, desc }) => (
-            <div
-              key={title}
-              className="app-panel p-5 sm:p-7 transition-colors duration-200 hover:border-[#B9973A] min-w-0"
-            >
-              <div className="w-10 h-10 bg-[#0B1F3A] flex items-center justify-center mb-5">
-                <Icon size={18} className="text-white" />
-              </div>
-              <h3
-                className="text-[#0B1F3A] mb-3"
-                style={{ fontFamily: "'Playfair Display', serif", fontSize: "1.05rem", fontWeight: 600 }}
-              >
-                {title}
-              </h3>
-              <p className="text-[#6B7280] text-sm leading-relaxed">{desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
 
       {/* ── CONTACT ─────────────────────────────────────── */}
       <section id="contact" className="bg-[#0B1F3A] py-16 sm:py-24">
