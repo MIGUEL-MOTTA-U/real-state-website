@@ -1,3 +1,5 @@
+import { useState, useEffect, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Phone, MessageCircle, Mail, MapPin,
   Home, Key, TrendingUp, Shield,
