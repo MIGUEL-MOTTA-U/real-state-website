@@ -9,6 +9,7 @@ import { listingsApi } from "../services/api";
 import type { ApiListing } from "../services/types";
 import { publishedFirst, toPublicCard } from "../services/mappers";
 import { useAgentProfileState } from "../hooks/useAgentProfile";
+import { whatsappHref } from "../services/profile";
 import { AgentAvatar } from "./AgentAvatar";
 import { DEFAULT_HERO_IMAGE_URL } from "../services/assets";
 import { HeroVideoScroll } from "./HeroVideoScroll";
@@ -68,6 +69,7 @@ export function PublicSite({ onNavigateToDashboard, onViewListing }: PublicSiteP
   // Perfil real del agente (VITE_PROFILE_USER_ID). Los datos personales sin
   // valor no se muestran: no hay información mockeada de perfil.
   const { profile, loading: profileLoading } = useAgentProfileState();
+  const waLink = whatsappHref(profile);
   const agentName = profile.name;
   const agentOffice = profile.officeName || "Century 21 Colombia";
   const agentHeadline = profile.headline || t("public.hero.subtitle");
